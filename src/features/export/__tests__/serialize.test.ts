@@ -109,6 +109,16 @@ describe('renderEmailDocument', () => {
     expect(html).toContain('<title>Hello</title>');
     expect(html).toContain('Peek');
     expect(html).toContain('max-width:600px');
+    expect(html).toContain('width="600"');
+    expect(html).toContain('&zwnj;');
+  });
+
+  it('stacks columns on small screens', () => {
+    const doc = createEmptyDocument({ blocks: [createContainer([50, 50])] });
+    const html = renderEmailDocument(doc);
+    expect(html).toContain('class="eb-col"');
+    expect(html).toContain('@media (max-width:600px)');
+    expect(html).toContain('.eb-col{display:block !important');
   });
 });
 

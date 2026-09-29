@@ -35,6 +35,8 @@ function href(url: string): string {
   return escapeHtml(safeUrl(url));
 }
 
+const PREHEADER_FILLER = '&#847;&zwnj;&nbsp;'.repeat(60);
+
 function px(spacing: BoxSpacing): string {
   return `${css(spacing.top)}px ${css(spacing.right)}px ${css(spacing.bottom)}px ${css(spacing.left)}px`;
 }
@@ -133,7 +135,7 @@ function container(block: ContainerBlock): string {
   const columns = block.columns
     .map(
       (column) =>
-        `<td valign="top" style="width:${css(column.width)}%;padding:0 ${css(block.gap / 2)}px">${renderBlocks(column.blocks)}</td>`,
+        `<td class="eb-col" valign="top" style="width:${css(column.width)}%;padding:0 ${css(block.gap / 2)}px">${renderBlocks(column.blocks)}</td>`,
     )
     .join('');
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>${columns}</tr></table>`;
@@ -214,19 +216,24 @@ export function renderEmailDocument(document: EmailDocument): string {
   const { settings, brandKit } = document;
   const title = escapeHtml(settings.subject || document.title || 'Email');
   const preheader = settings.preheader
-    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(settings.preheader)}</div>`
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${escapeHtml(settings.preheader)}${PREHEADER_FILLER}</div>`
     : '';
+  const width = css(settings.width);
   return [
     '<!DOCTYPE html>',
-    '<html>',
-    `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>`,
-    '<style>@media (max-width:600px){.hide-mobile{display:none !important}}</style>',
+    '<html lang="en" xmlns="http://www.w3.org/1999/xhtml">',
+    '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no,address=no,email=no,date=no">',
+    `<title>${title}</title>`,
+    `<style>@media (max-width:${width}px){.hide-mobile{display:none !important}.eb-col{display:block !important;width:100% !important;padding:0 !important}.eb-shell{padding:12px !important}}</style>`,
     '</head>',
-    `<body style="background:${css(settings.pageBg)};margin:0;padding:24px;font-family:${css(brandKit.bodyFont)}">`,
+    `<body style="background:${css(settings.pageBg)};margin:0;padding:0;font-family:${css(brandKit.bodyFont)}">`,
     preheader,
-    `<div style="max-width:${css(settings.width)}px;margin:0 auto;background:${css(settings.bgColor)};padding:24px;border-radius:12px">`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:${css(settings.pageBg)}"><tr><td align="center" class="eb-shell" style="padding:24px">`,
+    `<table role="presentation" width="${width}" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:${width}px"><tr><td style="background:${css(settings.bgColor)};padding:24px;border-radius:12px;text-align:left">`,
     renderEmailBody(document),
-    '</div>',
+    '</td></tr></table>',
+    '</td></tr></table>',
     '</body>',
     '</html>',
   ].join('\n');
