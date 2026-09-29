@@ -12,16 +12,23 @@ export function captureRange(root: HTMLElement | null): Range | null {
 }
 
 /**
+ * Focuses `root` and puts a previously captured range back as the live
+ * selection.
+ */
+export function restoreRange(root: HTMLElement, range: Range | null): void {
+  root.focus();
+  const selection = window.getSelection();
+  if (!selection || !range) return;
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+/**
  * Restores a captured range and wraps it in a link. A collapsed caret gets
  * the URL itself inserted as the link text.
  */
 export function insertLinkAt(root: HTMLElement, range: Range | null, url: string): void {
-  root.focus();
-  const selection = window.getSelection();
-  if (selection && range) {
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }
+  restoreRange(root, range);
   if (!range || range.collapsed) {
     const safe = escapeHtml(url);
     document.execCommand('insertHTML', false, `<a href="${safe}">${safe}</a>`);
