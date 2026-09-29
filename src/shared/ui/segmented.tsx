@@ -11,7 +11,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className="flex w-full gap-0.5 rounded-[10px] bg-muted p-[3px]"
+      className="flex w-full gap-0.5 rounded-lg border border-border bg-muted p-[3px]"
     >
       {options.map((option) => (
         <button
@@ -23,8 +23,8 @@ export function Segmented<T extends string>({
           data-tooltip={option.label}
           onClick={() => onChange(option.value)}
           className={cn(
-            'flex flex-1 items-center justify-center rounded-[7px] px-1 py-[7px] text-xs text-muted-foreground transition-colors hover:text-secondary-foreground',
-            option.value === value && 'bg-card text-foreground shadow-sm',
+            'flex flex-1 items-center justify-center rounded-md px-1 py-[7px] text-xs text-muted-foreground transition-colors hover:text-foreground',
+            option.value === value && 'bg-card text-foreground shadow-sm ring-1 ring-border',
           )}
         >
           {option.icon ?? option.label}

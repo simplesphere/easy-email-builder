@@ -22,7 +22,9 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   active?: boolean;
 }
 
-export type InputProps = InputHTMLAttributes<HTMLInputElement>;
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  suffix?: string;
+}
 
 export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
 
@@ -115,4 +117,5 @@ export interface FieldProps {
 export interface SectionProps {
   title?: string;
   children: ReactNode;
+  defaultOpen?: boolean;
 }

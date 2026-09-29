@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
 import { cn } from '@shared/lib/cn';
 import type { FieldProps, SectionProps } from './types';
 
@@ -10,7 +12,7 @@ export function Field({ label, help, children, stacked = false, htmlFor }: Field
       )}
     >
       {label && (
-        <label htmlFor={htmlFor} className="shrink-0 text-[13px] text-secondary-foreground">
+        <label htmlFor={htmlFor} className="shrink-0 text-[13px] text-muted-foreground">
           {label}
         </label>
       )}
@@ -20,11 +22,30 @@ export function Field({ label, help, children, stacked = false, htmlFor }: Field
   );
 }
 
-export function Section({ title, children }: SectionProps) {
+/**
+ * Panel group with an optional collapsible header. Untitled sections are
+ * always expanded because there is nothing to click.
+ */
+export function Section({ title, children, defaultOpen = true }: SectionProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const Icon = open ? Minus : Plus;
   return (
-    <section className="mb-6 border-b border-muted pb-5 last:mb-0 last:border-b-0 last:pb-0">
-      {title && <h3 className="mb-3.5 text-sm font-semibold text-foreground">{title}</h3>}
-      {children}
+    <section className="border-b border-border px-5 py-4 last:border-b-0">
+      {title && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className={cn(
+            'flex w-full items-center justify-between text-left text-[13px] font-semibold text-foreground',
+            open && 'mb-3.5',
+          )}
+        >
+          <h3 className="text-[13px] font-semibold">{title}</h3>
+          <Icon size={14} className="text-muted-foreground" />
+        </button>
+      )}
+      {(open || !title) && children}
     </section>
   );
 }

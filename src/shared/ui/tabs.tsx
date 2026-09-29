@@ -30,7 +30,7 @@ export function Tabs<T extends string>({
     );
   }
   return (
-    <div role="tablist" className={cn('flex border-b border-muted', className)}>
+    <div role="tablist" className={cn('flex border-b border-border', className)}>
       {items.map((item) => (
         <button
           key={item.value}
@@ -39,8 +39,8 @@ export function Tabs<T extends string>({
           aria-selected={item.value === value}
           onClick={() => onChange(item.value)}
           className={cn(
-            '-mb-px mr-5 border-b-2 border-transparent py-2.5 text-[13px] font-medium text-subtle-foreground hover:text-secondary-foreground',
-            item.value === value && 'border-inverse text-foreground',
+            '-mb-px flex-1 border-b-2 border-transparent py-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground',
+            item.value === value && 'border-primary text-foreground',
           )}
         >
           {item.label}
