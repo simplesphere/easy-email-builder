@@ -1,8 +1,36 @@
 # Email Builder
 
-Drag-and-drop email editor for React. 14 block types (including product cards, testimonials and
-footers), columns, brand kit, merge tags, device preview, undo/redo, saved blocks, 8 starter
-templates, an optional AI assistant, and clean inline-styled HTML export.
+[![CI](https://github.com/OWNER/email-builder/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/email-builder/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-149eca)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-38bdf8)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
+A drag-and-drop email editor for React, shipped as an npm package. Drop `<EmailBuilder />` into
+any React 18+ app and get a full visual editor that exports clean, inline-styled HTML ready for any
+email service provider.
+
+![Email Builder screenshot](docs/screenshot.jpg)
+
+## Features
+
+- **14 block types**: columns, heading, text, button, image, video, social, menu, divider, spacer,
+  raw HTML, product card, testimonial quote, footer
+- **Rich text editing** inline on the canvas with a floating toolbar (bold, lists, links, colors,
+  merge tags)
+- **Drag and drop** from the sidebar, between blocks, and into nested columns
+- **Brand kit** for colors, fonts, palette and button radius, applied to every new block
+- **Merge tags** with custom subscriber fields and system tags, exported as `{{firstName}}`
+- **Device preview** for desktop, tablet and mobile, plus per-block "hide on mobile"
+- **Display conditions** per block for conditional rendering downstream
+- **Undo / redo** with keyboard shortcuts, autosave to localStorage, saved block library
+- **8 starter templates**: welcome, newsletter, announcement, order confirmation, seasonal sale,
+  event invitation, abandoned cart, feedback request
+- **AI assistant** (optional, bring your own provider) to generate a whole email from a brief or
+  rewrite the selected text block
+- **Export** as a full HTML document, view source, preview, and callbacks for your own backend
+- **i18n ready**: every string is overridable through a messages prop
+- **Zero global CSS leakage**: styles are scoped under `.eb-root`, no Tailwind preflight shipped
 
 ## Install
 
