@@ -109,18 +109,22 @@ export function FloatToolbar({
       className="absolute z-30 flex items-center gap-0.5 rounded-[10px] border border-border bg-card p-1 shadow-float"
       style={{ top: position?.top ?? -9999, left: position?.left ?? 0 }}
     >
-      <select
-        aria-label={t('normal')}
-        className="cursor-pointer rounded-md bg-transparent px-2 py-1 text-[13px] text-secondary-foreground outline-none hover:bg-muted"
-        defaultValue="p"
-        onChange={(event) => exec('formatBlock', event.target.value)}
-      >
-        <option value="p">{t('normal')}</option>
-        <option value="h1">{t('heading1')}</option>
-        <option value="h2">{t('heading2')}</option>
-        <option value="h3">{t('heading3')}</option>
-      </select>
-      <Separator />
+      {selected?.type === 'text' && (
+        <>
+          <select
+            aria-label={t('normal')}
+            className="cursor-pointer rounded-md bg-transparent px-2 py-1 text-[13px] text-secondary-foreground outline-none hover:bg-muted"
+            defaultValue="p"
+            onChange={(event) => exec('formatBlock', event.target.value)}
+          >
+            <option value="p">{t('normal')}</option>
+            <option value="h1">{t('heading1')}</option>
+            <option value="h2">{t('heading2')}</option>
+            <option value="h3">{t('heading3')}</option>
+          </select>
+          <Separator />
+        </>
+      )}
       {COMMANDS.map(({ cmd, icon: Icon, key }) => (
         <button
           key={cmd}
