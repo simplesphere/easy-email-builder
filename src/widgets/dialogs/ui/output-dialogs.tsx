@@ -4,6 +4,7 @@ import { SYSTEM_TAG_KEYS, useEditor } from '@features/editor';
 import { renderEmailBody, renderEmailDocument } from '@features/export';
 import { insertMergeTagInto } from '@features/merge-tags';
 import { useTranslations } from '@shared/lib/i18n';
+import { captureRange, restoreRange } from '@shared/lib/selection';
 import { Button, Modal, useToast } from '@shared/ui';
 import type { SimpleDialogProps } from '../model/types';
 
@@ -81,6 +82,7 @@ export function MergeTagDialog({ onClose }: SimpleDialogProps) {
   const tm = useTranslations('mergeTags');
   const { state, editableRef, dispatch } = useEditor();
   const { toast } = useToast();
+  const [range] = useState(() => captureRange(editableRef.current));
 
   const pick = (key: string) => {
     const target = editableRef.current;
@@ -89,6 +91,7 @@ export function MergeTagDialog({ onClose }: SimpleDialogProps) {
       onClose();
       return;
     }
+    restoreRange(target, range);
     const blockEl = target.closest<HTMLElement>('[data-block-id]');
     const html = insertMergeTagInto(target, key);
     if (blockEl?.dataset.blockId) {
