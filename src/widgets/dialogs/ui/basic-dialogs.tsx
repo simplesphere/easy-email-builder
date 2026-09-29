@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useEditor } from '@features/editor';
+import { normalizeLinkUrl } from '@shared/lib/html';
+import { captureRange, insertLinkAt } from '@shared/lib/selection';
 import { useTranslations } from '@shared/lib/i18n';
 import { Button, FieldLabel, Input, Modal } from '@shared/ui';
-import type { ConfirmDialogProps, PromptDialogProps } from '../model/types';
+import type { ConfirmDialogProps, PromptDialogProps, SimpleDialogProps } from '../model/types';
 
 export function ConfirmDialog({
   title,
@@ -88,5 +91,30 @@ export function PromptDialog({
         />
       </form>
     </Modal>
+  );
+}
+
+/**
+ * Link prompt that remembers the text selection from before the dialog took
+ * focus, so the link wraps what the user highlighted.
+ */
+export function LinkDialog({ onClose }: SimpleDialogProps) {
+  const t = useTranslations('toolbar');
+  const { editableRef } = useEditor();
+  const [target] = useState(() => ({
+    root: editableRef.current,
+    range: captureRange(editableRef.current),
+  }));
+  return (
+    <PromptDialog
+      title={t('link')}
+      label={t('linkPrompt')}
+      placeholder={t('linkPlaceholder')}
+      onClose={onClose}
+      onSubmit={(url) => {
+        if (target.root?.isConnected)
+          insertLinkAt(target.root, target.range, normalizeLinkUrl(url));
+      }}
+    />
   );
 }

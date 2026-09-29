@@ -5,7 +5,7 @@ import { useTranslations } from '@shared/lib/i18n';
 import { useToast } from '@shared/ui';
 import type { DialogHostProps } from '../model/types';
 import { AiDialog } from './ai-dialog';
-import { ConfirmDialog, PromptDialog } from './basic-dialogs';
+import { ConfirmDialog, LinkDialog, PromptDialog } from './basic-dialogs';
 import {
   ButtonDialog,
   ContainerDialog,
@@ -23,7 +23,6 @@ import { MergeTagDialog, PreviewDialog, SourceDialog } from './output-dialogs';
 export function DialogHost({ onInsert, onApplyTemplate }: DialogHostProps) {
   const t = useTranslations('dialogs');
   const tt = useTranslations('toasts');
-  const ttb = useTranslations('toolbar');
   const { ui, state, dispatch, setSavedBlocks } = useEditor();
   const { closeDialog, select } = useEditorActions();
   const { toast } = useToast();
@@ -116,16 +115,7 @@ export function DialogHost({ onInsert, onApplyTemplate }: DialogHostProps) {
       );
     }
     case 'link':
-      return (
-        <PromptDialog
-          title={ttb('link')}
-          label={ttb('linkPrompt')}
-          placeholder={ttb('linkPlaceholder')}
-          inputType="url"
-          onClose={closeDialog}
-          onSubmit={(url) => document.execCommand('createLink', false, url)}
-        />
-      );
+      return <LinkDialog onClose={closeDialog} />;
     default:
       return null;
   }

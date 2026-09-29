@@ -22,7 +22,7 @@ export interface PromptDialogProps extends SimpleDialogProps {
   label: string;
   placeholder?: string;
   initialValue?: string;
-  inputType?: 'text' | 'color' | 'url';
+  inputType?: 'text' | 'color';
   onSubmit: (value: string) => void;
 }
 
