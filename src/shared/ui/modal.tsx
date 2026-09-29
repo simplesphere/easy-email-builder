@@ -1,13 +1,40 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@shared/lib/cn';
+import { useTranslations } from '@shared/lib/i18n';
 import type { ModalProps } from './types';
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+
+function trapTab(event: KeyboardEvent, dialog: HTMLElement | null) {
+  const items = dialog ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)) : [];
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return;
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !dialog?.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !dialog?.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+/**
+ * Accessible dialog shell: closes on Escape or backdrop click and keeps Tab
+ * focus cycling inside the dialog while open.
+ */
 export function Modal({ open, onClose, title, size = 'md', children, footer }: ModalProps) {
+  const tc = useTranslations('common');
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      if (event.key === 'Tab') trapTab(event, dialogRef.current);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -23,6 +50,7 @@ export function Modal({ open, onClose, title, size = 'md', children, footer }: M
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -35,7 +63,7 @@ export function Modal({ open, onClose, title, size = 'md', children, footer }: M
           <h2 className="text-base font-semibold">{title}</h2>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={tc('close')}
             onClick={onClose}
             className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-muted-foreground hover:bg-border"
           >
