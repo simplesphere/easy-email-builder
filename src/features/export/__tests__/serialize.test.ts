@@ -44,6 +44,11 @@ describe('renderBlocks', () => {
     expect(html).toContain('color:red&quot; onclick=&quot;bad()');
   });
 
+  it('wraps text in a div so multi-line content keeps its styles', () => {
+    const text = createText(DEFAULT_BRAND_KIT, 'One<div>Two</div>');
+    expect(renderBlocks([text])).toMatch(/<div style="margin:0;[^"]*">One<div>Two<\/div><\/div>/);
+  });
+
   it('sanitizes rich text html', () => {
     const text = createText(DEFAULT_BRAND_KIT, 'a<img src=x onerror="bad()">');
     expect(renderBlocks([text])).not.toContain('onerror');

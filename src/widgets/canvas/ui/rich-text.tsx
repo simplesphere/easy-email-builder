@@ -15,7 +15,7 @@ export function RichText({ block }: RichTextProps) {
   const { dispatch, editableRef } = useEditor();
   const ref = useRef<HTMLElement>(null);
   const checkpointed = useRef(false);
-  const Tag = block.type === 'heading' ? 'h2' : 'p';
+  const Tag = block.type === 'heading' ? 'h2' : 'div';
 
   useLayoutEffect(() => {
     const el = ref.current;

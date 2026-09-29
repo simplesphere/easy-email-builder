@@ -67,7 +67,7 @@ function wrapperAttrs(block: BlockBase): string {
 }
 
 function richText(block: RichTextBlock): string {
-  const tag = block.type === 'heading' ? 'h2' : 'p';
+  const tag = block.type === 'heading' ? 'h2' : 'div';
   const style = `margin:0;text-align:${css(block.align)};font-size:${css(block.fontSize)}px;color:${css(block.color)};font-family:${css(block.fontFamily)};line-height:${block.type === 'heading' ? 1.3 : 1.6};font-weight:${block.type === 'heading' ? 700 : 400}`;
   return `<${tag} style="${style}">${stripMergeTagChips(sanitizeRichHtml(block.html))}</${tag}>`;
 }
