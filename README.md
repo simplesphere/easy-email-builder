@@ -108,6 +108,28 @@ const ai = createAnthropicProvider({
 
 For the local demo, copy `.env.example` to `.env` and set `VITE_ANTHROPIC_API_KEY`.
 
+## Keyboard shortcuts
+
+| Keys                    | Action                   |
+| ----------------------- | ------------------------ |
+| `Mod+Z`                 | Undo                     |
+| `Mod+Shift+Z` / `Mod+Y` | Redo                     |
+| `Mod+D`                 | Duplicate selected block |
+| `Delete` / `Backspace`  | Delete selected block    |
+| `Escape`                | Deselect                 |
+
+`Mod` is `Cmd` on macOS and `Ctrl` elsewhere. Shortcuts are ignored while typing in a field.
+
+## Security
+
+- Rich text is sanitised to a small tag and attribute allowlist before it reaches the canvas or
+  the export. Pasted content is inserted as plain text.
+- Link, button, image and menu URLs with script-capable schemes (`javascript:`, `data:`, ...)
+  are exported as `#`. Merge tags such as `{{unsubscribeUrl}}` pass through.
+- The preview renders inside a sandboxed iframe with scripts disabled.
+- **Raw HTML blocks are exported verbatim.** Treat documents from untrusted sources accordingly
+  before sending them.
+
 ## Development
 
 ```bash
