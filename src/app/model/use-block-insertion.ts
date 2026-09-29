@@ -46,7 +46,12 @@ export function useBlockInsertion() {
         text: () => createText(brand, textToHtml(tb('defaultText'))),
         divider: () => createDivider(),
         social: () => createSocial(),
-        menu: () => createMenu(brand, ['Home', 'About', 'Contact']),
+        menu: () =>
+          createMenu(brand, [
+            tb('defaultMenuHome'),
+            tb('defaultMenuAbout'),
+            tb('defaultMenuContact'),
+          ]),
         product: () => createProduct(brand),
         quote: () => createQuote(brand),
         footer: () => createFooter(brand),
