@@ -64,13 +64,17 @@ export const DEFAULT_VIDEO_THUMB = 'https://placehold.co/640x360/334155/fff?text
 export const SPACER_MIN = 8;
 export const SPACER_MAX = 200;
 
+/**
+ * Builds a complete document from partial (possibly persisted or consumer
+ * supplied) data, falling back to defaults for anything malformed.
+ */
 export function createEmptyDocument(overrides: Partial<EmailDocument> = {}): EmailDocument {
   return {
     title: 'Untitled Email',
     blocks: [],
     settings: { ...DEFAULT_SETTINGS, ...overrides.settings },
     brandKit: { ...DEFAULT_BRAND_KIT, ...overrides.brandKit },
-    ...(overrides.title !== undefined ? { title: overrides.title } : {}),
-    ...(overrides.blocks ? { blocks: overrides.blocks } : {}),
+    ...(typeof overrides.title === 'string' ? { title: overrides.title } : {}),
+    ...(Array.isArray(overrides.blocks) ? { blocks: overrides.blocks } : {}),
   };
 }

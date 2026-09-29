@@ -148,3 +148,11 @@ describe('editorReducer', () => {
     expect(brand.history.past).toHaveLength(2);
   });
 });
+
+describe('createEmptyDocument', () => {
+  it('falls back to defaults for malformed data', () => {
+    const doc = createEmptyDocument({ blocks: 'oops', title: 42 } as never);
+    expect(doc.blocks).toEqual([]);
+    expect(doc.title).toBe('Untitled Email');
+  });
+});

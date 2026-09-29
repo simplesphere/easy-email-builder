@@ -32,10 +32,10 @@ function loadInitialDocument(
   initialDocument?: Partial<EmailDocument>,
 ): { document: EmailDocument; savedBlocks: SavedBlock[] } {
   const persisted = storageKey ? jsonStorage.read<PersistedState>(storageKey) : null;
-  if (persisted?.document) {
+  if (persisted?.document && typeof persisted.document === 'object') {
     return {
       document: createEmptyDocument({ ...persisted.document, ...initialDocument }),
-      savedBlocks: persisted.savedBlocks ?? [],
+      savedBlocks: Array.isArray(persisted.savedBlocks) ? persisted.savedBlocks : [],
     };
   }
   return { document: createEmptyDocument(initialDocument), savedBlocks: [] };
