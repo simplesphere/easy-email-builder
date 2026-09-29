@@ -1,6 +1,7 @@
 import { Image as ImageIcon, Play } from 'lucide-react';
 import { useTranslations } from '@shared/lib/i18n';
 import { SOCIAL_ICON_SVG } from '@features/export';
+import { useEditor } from '@features/editor';
 import type {
   ButtonBlock,
   ContainerBlock,
@@ -139,11 +140,15 @@ function HtmlContent({ block }: TypedBlockProps<HtmlBlock>) {
 
 function ContainerContent({ block }: TypedBlockProps<ContainerBlock>) {
   const t = useTranslations('canvas');
+  const { ui } = useEditor();
+  const stacked = ui.device === 'mobile';
   return (
     <div
       className="grid"
       style={{
-        gridTemplateColumns: block.columns.map((column) => `${column.width}fr`).join(' '),
+        gridTemplateColumns: stacked
+          ? '1fr'
+          : block.columns.map((column) => `${column.width}fr`).join(' '),
         gap: block.gap,
       }}
     >
