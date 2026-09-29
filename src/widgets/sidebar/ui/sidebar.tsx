@@ -1,15 +1,71 @@
-import { useCallback, useRef, useState } from 'react';
-import { Bookmark, Braces, Sparkles, Trash2 } from 'lucide-react';
+import { Fragment, useCallback, useRef, useState } from 'react';
+import {
+  Bookmark,
+  Braces,
+  GripVertical,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import { useEditor, useEditorActions, cloneBlock } from '@features/editor';
 import { writePayload } from '@features/dnd';
 import { cn } from '@shared/lib/cn';
 import { useTranslations } from '@shared/lib/i18n';
-import { Popover, useToast } from '@shared/ui';
-import { TOOLS } from '../model/tools';
-import type { SidebarProps } from '../model/types';
+import { IconButton, Popover, Section, useToast } from '@shared/ui';
+import { TOOL_GROUPS, TOOLS } from '../model/tools';
+import type { LibraryItemProps, SidebarProps, ToolGroup } from '../model/types';
+import { Layers } from './layers';
 
-const toolButtonClass =
-  'relative flex h-10 w-10 shrink-0 cursor-grab items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing';
+function LibraryItem({
+  icon: Icon,
+  label,
+  hint,
+  onClick,
+  draggable = false,
+  onDragStart,
+  badge = 0,
+  compact = false,
+  ref,
+}: LibraryItemProps) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      draggable={draggable}
+      aria-label={label}
+      data-tooltip={compact ? label : undefined}
+      data-tooltip-side="right"
+      onClick={onClick}
+      onDragStart={onDragStart}
+      className={cn(
+        'group flex items-center rounded-lg transition-colors active:cursor-grabbing',
+        compact ? 'justify-center p-0.5' : 'w-full gap-3 px-2 py-1.5 text-left hover:bg-muted',
+      )}
+    >
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-subtle text-muted-foreground transition-colors group-hover:border-primary-muted group-hover:bg-primary-soft group-hover:text-primary">
+        <Icon size={16} />
+        {badge > 0 && (
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+            {badge}
+          </span>
+        )}
+      </span>
+      {!compact && (
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-medium text-foreground">{label}</span>
+          <span className="block truncate text-xs text-muted-foreground">{hint}</span>
+        </span>
+      )}
+      {draggable && !compact && (
+        <GripVertical
+          size={14}
+          className="shrink-0 text-subtle-foreground opacity-0 transition-opacity group-hover:opacity-100"
+        />
+      )}
+    </button>
+  );
+}
 
 export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProps) {
   const t = useTranslations('sidebar');
@@ -20,63 +76,102 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
   const { toast } = useToast();
   const savedBtnRef = useRef<HTMLButtonElement>(null);
   const [savedOpen, setSavedOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const closeSaved = useCallback(() => setSavedOpen(false), []);
+  const compact = !expanded;
+
+  const toolItems = (group: ToolGroup) =>
+    TOOLS.filter((tool) => tool.group === group).map(({ type, icon }) => (
+      <LibraryItem
+        key={type}
+        icon={icon}
+        label={t(type)}
+        hint={t(`hints.${type}`)}
+        compact={compact}
+        draggable
+        onClick={() => onToolClick(type)}
+        onDragStart={(event) => writePayload(event, { kind: 'tool', tool: type })}
+      />
+    ));
+
+  const extraItems = (
+    <>
+      <LibraryItem
+        icon={Sparkles}
+        label={t('ai')}
+        hint={t('hints.ai')}
+        compact={compact}
+        onClick={onAiClick}
+      />
+      <LibraryItem
+        icon={Braces}
+        label={t('merge')}
+        hint={t('hints.merge')}
+        compact={compact}
+        onClick={onMergeTagClick}
+      />
+      <LibraryItem
+        ref={savedBtnRef}
+        icon={Bookmark}
+        label={t('saved')}
+        hint={t('hints.saved')}
+        badge={savedBlocks.length}
+        compact={compact}
+        onClick={() => setSavedOpen((open) => !open)}
+      />
+    </>
+  );
 
   return (
     <>
-      <aside className="absolute top-1/2 left-4 z-20 flex max-h-[calc(100%-40px)] -translate-y-1/2 flex-col gap-0.5 overflow-y-auto rounded-panel border border-border bg-card p-2 shadow-panel [scrollbar-width:none]">
-        {TOOLS.map(({ type, icon: Icon }) => (
-          <button
-            key={type}
-            type="button"
-            draggable
-            aria-label={t(type)}
-            data-tooltip={t(type)}
-            data-tooltip-side="right"
-            className={toolButtonClass}
-            onClick={() => onToolClick(type)}
-            onDragStart={(event) => writePayload(event, { kind: 'tool', tool: type })}
-          >
-            <Icon size={18} />
-          </button>
-        ))}
-        <div className="mx-2 my-1.5 h-px shrink-0 bg-border" />
-        <button
-          type="button"
-          aria-label={t('ai')}
-          data-tooltip={t('ai')}
-          data-tooltip-side="right"
-          className={cn(toolButtonClass, 'text-primary')}
-          onClick={onAiClick}
-        >
-          <Sparkles size={18} />
-        </button>
-        <button
-          type="button"
-          aria-label={t('merge')}
-          data-tooltip={t('merge')}
-          data-tooltip-side="right"
-          className={toolButtonClass}
-          onClick={onMergeTagClick}
-        >
-          <Braces size={18} />
-        </button>
-        <button
-          ref={savedBtnRef}
-          type="button"
-          aria-label={t('saved')}
-          data-tooltip={t('saved')}
-          data-tooltip-side="right"
-          className={toolButtonClass}
-          onClick={() => setSavedOpen((open) => !open)}
-        >
-          <Bookmark size={18} />
-          {savedBlocks.length > 0 && (
-            <span className="absolute top-1 right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-[3px] text-[9px] font-bold text-primary-foreground">
-              {savedBlocks.length}
-            </span>
+      <aside
+        className={cn(
+          'flex shrink-0 flex-col overflow-y-auto border-r border-border bg-card [scrollbar-width:thin]',
+          expanded ? 'w-[272px]' : 'w-16 items-center',
+        )}
+      >
+        <div
+          className={cn(
+            'flex w-full items-center border-b border-border py-2.5',
+            expanded ? 'justify-between px-5' : 'justify-center',
           )}
-        </button>
+        >
+          {expanded && <span className="text-[13px] font-semibold">{t('library')}</span>}
+          <IconButton
+            size="sm"
+            tooltipSide="right"
+            label={expanded ? t('collapseSidebar') : t('expandSidebar')}
+            aria-expanded={expanded}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+          </IconButton>
+        </div>
+        {expanded ? (
+          <>
+            <Section title={t('layers')}>
+              <Layers />
+            </Section>
+            {TOOL_GROUPS.map((group) => (
+              <Section key={group} title={t(`groups.${group}`)}>
+                <div className="-mx-2 flex flex-col gap-0.5">{toolItems(group)}</div>
+              </Section>
+            ))}
+            <Section title={t('groups.tools')}>
+              <div className="-mx-2 flex flex-col gap-0.5">{extraItems}</div>
+            </Section>
+          </>
+        ) : (
+          <div className="flex flex-col items-center gap-1 py-3">
+            {TOOL_GROUPS.map((group) => (
+              <Fragment key={group}>
+                {toolItems(group)}
+                <div className="my-1 h-px w-8 bg-border" />
+              </Fragment>
+            ))}
+            {extraItems}
+          </div>
+        )}
       </aside>
       <Popover
         open={savedOpen}

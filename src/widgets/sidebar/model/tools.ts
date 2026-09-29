@@ -14,21 +14,23 @@ import {
   Type,
   Video,
 } from 'lucide-react';
-import type { ToolDefinition } from './types';
+import type { ToolDefinition, ToolGroup } from './types';
 
 export const TOOLS: ReadonlyArray<ToolDefinition> = [
-  { type: 'container', icon: Columns2 },
-  { type: 'heading', icon: Heading },
-  { type: 'text', icon: Type },
-  { type: 'button', icon: MousePointerClick },
-  { type: 'image', icon: Image },
-  { type: 'video', icon: Video },
-  { type: 'social', icon: Share2 },
-  { type: 'menu', icon: Menu },
-  { type: 'divider', icon: Minus },
-  { type: 'spacer', icon: MoveVertical },
-  { type: 'html', icon: Code2 },
-  { type: 'product', icon: ShoppingBag },
-  { type: 'quote', icon: MessageSquareQuote },
-  { type: 'footer', icon: Footprints },
+  { type: 'container', icon: Columns2, group: 'layout' },
+  { type: 'spacer', icon: MoveVertical, group: 'layout' },
+  { type: 'divider', icon: Minus, group: 'layout' },
+  { type: 'heading', icon: Heading, group: 'basic' },
+  { type: 'text', icon: Type, group: 'basic' },
+  { type: 'button', icon: MousePointerClick, group: 'basic' },
+  { type: 'image', icon: Image, group: 'basic' },
+  { type: 'video', icon: Video, group: 'basic' },
+  { type: 'html', icon: Code2, group: 'basic' },
+  { type: 'social', icon: Share2, group: 'components' },
+  { type: 'menu', icon: Menu, group: 'components' },
+  { type: 'product', icon: ShoppingBag, group: 'components' },
+  { type: 'quote', icon: MessageSquareQuote, group: 'components' },
+  { type: 'footer', icon: Footprints, group: 'components' },
 ];
+
+export const TOOL_GROUPS: ReadonlyArray<ToolGroup> = ['layout', 'basic', 'components'];
