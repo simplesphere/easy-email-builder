@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+
 export interface TopbarProps {
   onPreview: () => void;
   onViewSource: () => void;
@@ -6,4 +8,10 @@ export interface TopbarProps {
   onClear: () => void;
   onHelp: () => void;
   onApplyTemplate: (templateId: string) => void;
+}
+
+export interface MenuItemProps {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
 }

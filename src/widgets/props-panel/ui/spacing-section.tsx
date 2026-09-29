@@ -1,8 +1,7 @@
 import { useTranslations } from '@shared/lib/i18n';
 import { Section } from '@shared/ui';
 import { cn } from '@shared/lib/cn';
-import type { BoxSpacing } from '@features/editor';
-import type { SpacingSectionProps, SpacingSide } from '../model/types';
+import type { BoxInputsProps, SpacingSectionProps, SpacingSide } from '../model/types';
 
 const SIDES: ReadonlyArray<SpacingSide> = ['top', 'right', 'bottom', 'left'];
 
@@ -13,15 +12,7 @@ const sidePosition: Record<SpacingSide, string> = {
   right: 'right-1 top-1/2 -translate-y-1/2',
 };
 
-function BoxInputs({
-  spacing,
-  label,
-  onChange,
-}: {
-  spacing: BoxSpacing;
-  label: string;
-  onChange: (side: SpacingSide, value: number) => void;
-}) {
+function BoxInputs({ spacing, label, onChange }: BoxInputsProps) {
   return (
     <>
       {SIDES.map((side) => (

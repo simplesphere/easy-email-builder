@@ -13,7 +13,7 @@ import type {
 } from '@features/editor';
 import { useTranslations } from '@shared/lib/i18n';
 import { Field, FieldHelp, Input, Section, Select, Textarea } from '@shared/ui';
-import type { BlockUpdater, PaneProps } from '../model/types';
+import type { PaneProps, TypedPaneProps } from '../model/types';
 import {
   FooterContent as FooterFields,
   ProductContent as ProductFields,
@@ -35,7 +35,7 @@ const addButtonClass =
 const removeButtonClass =
   'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-subtle-foreground hover:bg-destructive-soft hover:text-destructive';
 
-function ButtonContent({ block, update }: { block: ButtonBlock; update: BlockUpdater }) {
+function ButtonContent({ block, update }: TypedPaneProps<ButtonBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -53,7 +53,7 @@ function ButtonContent({ block, update }: { block: ButtonBlock; update: BlockUpd
   );
 }
 
-function ImageContent({ block, update }: { block: ImageBlock; update: BlockUpdater }) {
+function ImageContent({ block, update }: TypedPaneProps<ImageBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -82,7 +82,7 @@ function ImageContent({ block, update }: { block: ImageBlock; update: BlockUpdat
   );
 }
 
-function VideoContent({ block, update }: { block: VideoBlock; update: BlockUpdater }) {
+function VideoContent({ block, update }: TypedPaneProps<VideoBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -103,7 +103,7 @@ function VideoContent({ block, update }: { block: VideoBlock; update: BlockUpdat
   );
 }
 
-function SocialContent({ block, update }: { block: SocialBlock; update: BlockUpdater }) {
+function SocialContent({ block, update }: TypedPaneProps<SocialBlock>) {
   const t = useTranslations('props');
   const ts = useTranslations('social');
   const setLink = (index: number, patch: Partial<SocialBlock['links'][number]>) =>
@@ -147,7 +147,7 @@ function SocialContent({ block, update }: { block: SocialBlock; update: BlockUpd
   );
 }
 
-function MenuContent({ block, update }: { block: MenuBlock; update: BlockUpdater }) {
+function MenuContent({ block, update }: TypedPaneProps<MenuBlock>) {
   const t = useTranslations('props');
   const tb = useTranslations('blocks');
   const setItem = (index: number, patch: Partial<MenuBlock['items'][number]>) =>
@@ -189,7 +189,7 @@ function MenuContent({ block, update }: { block: MenuBlock; update: BlockUpdater
   );
 }
 
-function HtmlContent({ block, update }: { block: HtmlBlock; update: BlockUpdater }) {
+function HtmlContent({ block, update }: TypedPaneProps<HtmlBlock>) {
   const t = useTranslations('props');
   return (
     <Section title={t('htmlContent')}>
@@ -204,7 +204,7 @@ function HtmlContent({ block, update }: { block: HtmlBlock; update: BlockUpdater
   );
 }
 
-function SpacerContent({ block, update }: { block: SpacerBlock; update: BlockUpdater }) {
+function SpacerContent({ block, update }: TypedPaneProps<SpacerBlock>) {
   const t = useTranslations('props');
   return (
     <Section>

@@ -1,9 +1,9 @@
 import type { FooterBlock, ProductBlock, QuoteBlock } from '@features/editor';
 import { useTranslations } from '@shared/lib/i18n';
 import { Field, Input, Section, Textarea } from '@shared/ui';
-import type { BlockUpdater } from '../model/types';
+import type { TypedPaneProps } from '../model/types';
 
-export function ProductContent({ block, update }: { block: ProductBlock; update: BlockUpdater }) {
+export function ProductContent({ block, update }: TypedPaneProps<ProductBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -44,7 +44,7 @@ export function ProductContent({ block, update }: { block: ProductBlock; update:
   );
 }
 
-export function QuoteContent({ block, update }: { block: QuoteBlock; update: BlockUpdater }) {
+export function QuoteContent({ block, update }: TypedPaneProps<QuoteBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -72,7 +72,7 @@ export function QuoteContent({ block, update }: { block: QuoteBlock; update: Blo
   );
 }
 
-export function FooterContent({ block, update }: { block: FooterBlock; update: BlockUpdater }) {
+export function FooterContent({ block, update }: TypedPaneProps<FooterBlock>) {
   const t = useTranslations('props');
   return (
     <Section>

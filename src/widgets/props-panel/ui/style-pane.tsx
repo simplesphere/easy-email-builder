@@ -16,12 +16,12 @@ import type {
 } from '@features/editor';
 import { useTranslations } from '@shared/lib/i18n';
 import { Section } from '@shared/ui';
-import type { BlockUpdater, PaneProps } from '../model/types';
+import type { PaneProps, TypedPaneProps } from '../model/types';
 import { BackgroundSection } from './background-section';
 import { AlignSegment, ColorRow, NumberRow, SelectRow } from './controls';
 import { SpacingSection } from './spacing-section';
 
-function RichTextStyle({ block, update }: { block: RichTextBlock; update: BlockUpdater }) {
+function RichTextStyle({ block, update }: TypedPaneProps<RichTextBlock>) {
   const t = useTranslations('props');
   return (
     <Section title={t('typography')}>
@@ -42,7 +42,7 @@ function RichTextStyle({ block, update }: { block: RichTextBlock; update: BlockU
   );
 }
 
-function ButtonStyle({ block, update }: { block: ButtonBlock; update: BlockUpdater }) {
+function ButtonStyle({ block, update }: TypedPaneProps<ButtonBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -77,7 +77,7 @@ function ButtonStyle({ block, update }: { block: ButtonBlock; update: BlockUpdat
   );
 }
 
-function ImageStyle({ block, update }: { block: ImageBlock; update: BlockUpdater }) {
+function ImageStyle({ block, update }: TypedPaneProps<ImageBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -100,7 +100,7 @@ function ImageStyle({ block, update }: { block: ImageBlock; update: BlockUpdater
   );
 }
 
-function DividerStyleSection({ block, update }: { block: DividerBlock; update: BlockUpdater }) {
+function DividerStyleSection({ block, update }: TypedPaneProps<DividerBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -126,7 +126,7 @@ function DividerStyleSection({ block, update }: { block: DividerBlock; update: B
   );
 }
 
-function ContainerStyle({ block, update }: { block: ContainerBlock; update: BlockUpdater }) {
+function ContainerStyle({ block, update }: TypedPaneProps<ContainerBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -141,7 +141,7 @@ function ContainerStyle({ block, update }: { block: ContainerBlock; update: Bloc
   );
 }
 
-function SocialStyle({ block, update }: { block: SocialBlock; update: BlockUpdater }) {
+function SocialStyle({ block, update }: TypedPaneProps<SocialBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -159,7 +159,7 @@ function SocialStyle({ block, update }: { block: SocialBlock; update: BlockUpdat
   );
 }
 
-function MenuStyle({ block, update }: { block: MenuBlock; update: BlockUpdater }) {
+function MenuStyle({ block, update }: TypedPaneProps<MenuBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -172,13 +172,7 @@ function MenuStyle({ block, update }: { block: MenuBlock; update: BlockUpdater }
   );
 }
 
-function AccentStyle({
-  block,
-  update,
-}: {
-  block: ProductBlock | QuoteBlock;
-  update: BlockUpdater;
-}) {
+function AccentStyle({ block, update }: TypedPaneProps<ProductBlock | QuoteBlock>) {
   const t = useTranslations('props');
   return (
     <Section>
@@ -196,7 +190,7 @@ function AccentStyle({
   );
 }
 
-function FooterStyle({ block, update }: { block: FooterBlock; update: BlockUpdater }) {
+function FooterStyle({ block, update }: TypedPaneProps<FooterBlock>) {
   const t = useTranslations('props');
   return (
     <Section>

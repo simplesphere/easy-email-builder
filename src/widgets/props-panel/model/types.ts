@@ -7,6 +7,17 @@ export interface PaneProps {
   update: BlockUpdater;
 }
 
+export interface TypedPaneProps<T extends Block> {
+  block: T;
+  update: BlockUpdater;
+}
+
+export interface BoxInputsProps {
+  spacing: BoxSpacing;
+  label: string;
+  onChange: (side: SpacingSide, value: number) => void;
+}
+
 export interface SpacingSectionProps {
   block: BlockBase;
   update: BlockUpdater;

@@ -1,8 +1,9 @@
 import { Image as ImageIcon, Quote } from 'lucide-react';
 import type { FooterBlock, ProductBlock, QuoteBlock } from '@features/editor';
 import { useTranslations } from '@shared/lib/i18n';
+import type { TypedBlockProps } from '../model/types';
 
-export function ProductContent({ block }: { block: ProductBlock }) {
+export function ProductContent({ block }: TypedBlockProps<ProductBlock>) {
   const t = useTranslations('canvas');
   return (
     <div className="flex gap-4" style={{ color: block.textColor }}>
@@ -33,7 +34,7 @@ export function ProductContent({ block }: { block: ProductBlock }) {
   );
 }
 
-export function QuoteContent({ block }: { block: QuoteBlock }) {
+export function QuoteContent({ block }: TypedBlockProps<QuoteBlock>) {
   return (
     <blockquote
       className="border-l-4 pl-4"
@@ -65,7 +66,7 @@ export function QuoteContent({ block }: { block: QuoteBlock }) {
   );
 }
 
-export function FooterContent({ block }: { block: FooterBlock }) {
+export function FooterContent({ block }: TypedBlockProps<FooterBlock>) {
   return (
     <div
       className="text-center leading-relaxed"

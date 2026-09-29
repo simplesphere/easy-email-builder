@@ -23,3 +23,13 @@ export interface RichTextProps {
 export interface BlockActionsProps {
   blockId: string;
 }
+
+export interface TypedBlockProps<T extends Block> {
+  block: T;
+}
+
+export interface ActionButtonProps {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}

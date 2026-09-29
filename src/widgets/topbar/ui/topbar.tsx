@@ -24,7 +24,7 @@ import { TEMPLATES } from '@features/templates';
 import { cn } from '@shared/lib/cn';
 import { useTranslations } from '@shared/lib/i18n';
 import { Button, IconButton, Popover } from '@shared/ui';
-import type { TopbarProps } from '../model/types';
+import type { MenuItemProps, TopbarProps } from '../model/types';
 
 const DEVICES: ReadonlyArray<{ value: Device; icon: LucideIcon }> = [
   { value: 'desktop', icon: Monitor },
@@ -32,15 +32,7 @@ const DEVICES: ReadonlyArray<{ value: Device; icon: LucideIcon }> = [
   { value: 'mobile', icon: Smartphone },
 ];
 
-function MenuItem({
-  icon: Icon,
-  label,
-  onClick,
-}: {
-  icon: LucideIcon;
-  label: string;
-  onClick: () => void;
-}) {
+function MenuItem({ icon: Icon, label, onClick }: MenuItemProps) {
   return (
     <button
       type="button"

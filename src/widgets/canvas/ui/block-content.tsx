@@ -12,12 +12,12 @@ import type {
   SpacerBlock,
   VideoBlock,
 } from '@features/editor';
-import type { BlockContentProps } from '../model/types';
+import type { BlockContentProps, TypedBlockProps } from '../model/types';
 import { BlockList } from './block-list';
 import { FooterContent, ProductContent, QuoteContent } from './composite-content';
 import { RichText } from './rich-text';
 
-function ButtonContent({ block }: { block: ButtonBlock }) {
+function ButtonContent({ block }: TypedBlockProps<ButtonBlock>) {
   const full = block.width === 'full';
   return (
     <div style={{ textAlign: block.align }}>
@@ -38,7 +38,7 @@ function ButtonContent({ block }: { block: ButtonBlock }) {
   );
 }
 
-function ImageContent({ block }: { block: ImageBlock }) {
+function ImageContent({ block }: TypedBlockProps<ImageBlock>) {
   const t = useTranslations('canvas');
   if (!block.src) {
     return (
@@ -60,7 +60,7 @@ function ImageContent({ block }: { block: ImageBlock }) {
   );
 }
 
-function VideoContent({ block }: { block: VideoBlock }) {
+function VideoContent({ block }: TypedBlockProps<VideoBlock>) {
   const t = useTranslations('canvas');
   return (
     <div className="relative flex aspect-video w-full items-center justify-center rounded-lg bg-inverse">
@@ -76,7 +76,7 @@ function VideoContent({ block }: { block: VideoBlock }) {
   );
 }
 
-function SocialContent({ block }: { block: SocialBlock }) {
+function SocialContent({ block }: TypedBlockProps<SocialBlock>) {
   return (
     <div className="flex flex-wrap justify-center gap-3">
       {block.links.map((link, index) => (
@@ -91,7 +91,7 @@ function SocialContent({ block }: { block: SocialBlock }) {
   );
 }
 
-function MenuContent({ block }: { block: MenuBlock }) {
+function MenuContent({ block }: TypedBlockProps<MenuBlock>) {
   return (
     <div className="flex flex-wrap justify-center gap-6 py-2">
       {block.items.map((item, index) => (
@@ -103,7 +103,7 @@ function MenuContent({ block }: { block: MenuBlock }) {
   );
 }
 
-function DividerContent({ block }: { block: DividerBlock }) {
+function DividerContent({ block }: TypedBlockProps<DividerBlock>) {
   return (
     <hr
       className="my-2"
@@ -116,7 +116,7 @@ function DividerContent({ block }: { block: DividerBlock }) {
   );
 }
 
-function SpacerContent({ block }: { block: SpacerBlock }) {
+function SpacerContent({ block }: TypedBlockProps<SpacerBlock>) {
   const t = useTranslations('canvas');
   return (
     <div
@@ -128,7 +128,7 @@ function SpacerContent({ block }: { block: SpacerBlock }) {
   );
 }
 
-function HtmlContent({ block }: { block: HtmlBlock }) {
+function HtmlContent({ block }: TypedBlockProps<HtmlBlock>) {
   const t = useTranslations('canvas');
   return (
     <pre className="rounded-md border border-dashed border-border-strong bg-subtle p-3 font-mono text-xs break-all whitespace-pre-wrap text-secondary-foreground">
@@ -137,7 +137,7 @@ function HtmlContent({ block }: { block: HtmlBlock }) {
   );
 }
 
-function ContainerContent({ block }: { block: ContainerBlock }) {
+function ContainerContent({ block }: TypedBlockProps<ContainerBlock>) {
   const t = useTranslations('canvas');
   return (
     <div

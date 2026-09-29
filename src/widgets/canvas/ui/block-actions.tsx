@@ -1,17 +1,9 @@
 import { Bookmark, ChevronDown, ChevronUp, Copy, Trash2 } from 'lucide-react';
 import { useEditorActions } from '@features/editor';
 import { useTranslations } from '@shared/lib/i18n';
-import type { BlockActionsProps } from '../model/types';
+import type { ActionButtonProps, BlockActionsProps } from '../model/types';
 
-function ActionButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+function ActionButton({ label, onClick, children }: ActionButtonProps) {
   return (
     <button
       type="button"
