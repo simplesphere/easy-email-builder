@@ -38,7 +38,7 @@ const removeButtonClass =
 function ButtonContent({ block, update }: { block: ButtonBlock; update: BlockUpdater }) {
   const t = useTranslations('props');
   return (
-    <Section title={t('title')}>
+    <Section>
       <Field label={t('buttonText')} stacked>
         <Input value={block.text} onChange={(event) => update({ text: event.target.value })} />
       </Field>

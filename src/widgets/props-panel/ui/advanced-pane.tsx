@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { SYSTEM_TAG_KEYS, useEditor } from '@features/editor';
 import type { ConditionOp, DisplayCondition } from '@features/editor';
 import { useTranslations } from '@shared/lib/i18n';
-import { Field, FieldHelp, Input, Section, Switch } from '@shared/ui';
+import { Field, Input, Section, Switch } from '@shared/ui';
 import type { PaneProps } from '../model/types';
 
 const OPS: ReadonlyArray<{ value: ConditionOp; key: string }> = [
@@ -109,7 +109,6 @@ export function AdvancedPane({ block, update }: PaneProps) {
           placeholder={t('customClassPlaceholder')}
           onChange={(event) => update({ customClass: event.target.value })}
         />
-        <FieldHelp>{t('customClass')}</FieldHelp>
       </Section>
     </>
   );

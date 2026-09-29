@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import type { CustomField } from '@features/editor';
 import { useTranslations } from '@shared/lib/i18n';
-import { Field, FieldHelp, Input, Section } from '@shared/ui';
+import { Field, Input, Section } from '@shared/ui';
 import type { SettingsPaneProps } from '../model/types';
 
 export function EmailPane({ settings, updateSettings }: SettingsPaneProps) {
@@ -90,7 +90,6 @@ export function EmailPane({ settings, updateSettings }: SettingsPaneProps) {
         >
           {t('addField')}
         </button>
-        <FieldHelp>{t('customFieldsHelp')}</FieldHelp>
       </Section>
     </>
   );

@@ -45,7 +45,7 @@ function RichTextStyle({ block, update }: { block: RichTextBlock; update: BlockU
 function ButtonStyle({ block, update }: { block: ButtonBlock; update: BlockUpdater }) {
   const t = useTranslations('props');
   return (
-    <Section title={t('title')}>
+    <Section>
       <AlignSegment<Align> value={block.align} onChange={(align) => update({ align })} />
       <ColorRow
         label={t('background')}
