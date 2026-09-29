@@ -1,43 +1,48 @@
 @layer theme, base, utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-background: #f1f5f9;
-  --color-foreground: #0f172a;
+  --color-background: #f4f4f5;
+  --color-foreground: #18181b;
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
+  --color-card-foreground: #18181b;
   --color-popover: #ffffff;
-  --color-popover-foreground: #0f172a;
-  --color-primary: #4f46e5;
-  --color-primary-hover: #4338ca;
+  --color-popover-foreground: #18181b;
+  --color-primary: #f25a1d;
+  --color-primary-hover: #dc4b10;
   --color-primary-foreground: #ffffff;
-  --color-primary-soft: #eef2ff;
-  --color-primary-muted: #c7d2fe;
-  --color-secondary: #f1f5f9;
-  --color-secondary-foreground: #334155;
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
-  --color-subtle: #f8fafc;
-  --color-subtle-foreground: #94a3b8;
-  --color-accent: #f1f5f9;
-  --color-accent-foreground: #0f172a;
+  --color-primary-soft: #fff1ea;
+  --color-primary-muted: #fdc9b2;
+  --color-secondary: #f4f4f5;
+  --color-secondary-foreground: #3f3f46;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #71717a;
+  --color-subtle: #fafafa;
+  --color-subtle-foreground: #a1a1aa;
+  --color-accent: #f4f4f5;
+  --color-accent-foreground: #18181b;
+  --color-info: #2563eb;
+  --color-info-soft: #eff6ff;
+  --color-info-foreground: #ffffff;
   --color-destructive: #ef4444;
   --color-destructive-soft: #fee2e2;
   --color-destructive-foreground: #ffffff;
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-warning-foreground: #ffffff;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
-  --color-input: #e2e8f0;
-  --color-ring: #94a3b8;
-  --color-inverse: #0f172a;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-input: #e4e4e7;
+  --color-ring: #a1a1aa;
+  --color-inverse: #18181b;
   --color-inverse-foreground: #ffffff;
-  --color-brand: #ff5722;
+  --color-brand: #f25a1d;
 
   --radius-panel: 18px;
   --shadow-panel: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -45,7 +50,7 @@
   --shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.12);
   --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.2);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+  --font-sans: Outfit, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, Menlo, monospace;
 
   --animate-toast-in: toast-in 0.2s ease-out;
@@ -75,31 +80,33 @@
 
 @layer theme {
   .dark {
-    --color-background: #0b1120;
-    --color-foreground: #e2e8f0;
-    --color-card: #0f172a;
-    --color-card-foreground: #e2e8f0;
-    --color-popover: #0f172a;
-    --color-popover-foreground: #e2e8f0;
-    --color-primary: #6366f1;
-    --color-primary-hover: #4f46e5;
-    --color-primary-soft: #1e1b4b;
-    --color-primary-muted: #3730a3;
-    --color-secondary: #1e293b;
-    --color-secondary-foreground: #e2e8f0;
-    --color-muted: #1e293b;
-    --color-muted-foreground: #94a3b8;
-    --color-subtle: #111827;
-    --color-subtle-foreground: #64748b;
-    --color-accent: #1e293b;
-    --color-accent-foreground: #e2e8f0;
+    --color-background: #09090b;
+    --color-foreground: #e4e4e7;
+    --color-card: #18181b;
+    --color-card-foreground: #e4e4e7;
+    --color-popover: #18181b;
+    --color-popover-foreground: #e4e4e7;
+    --color-primary: #f97342;
+    --color-primary-hover: #f25a1d;
+    --color-primary-soft: #2a1710;
+    --color-primary-muted: #7c2d12;
+    --color-secondary: #27272a;
+    --color-secondary-foreground: #e4e4e7;
+    --color-muted: #27272a;
+    --color-muted-foreground: #a1a1aa;
+    --color-subtle: #1f1f23;
+    --color-subtle-foreground: #71717a;
+    --color-accent: #27272a;
+    --color-accent-foreground: #e4e4e7;
+    --color-info: #3b82f6;
+    --color-info-soft: #172554;
     --color-destructive-soft: #3f1d1d;
-    --color-border: #1e293b;
-    --color-border-strong: #334155;
-    --color-input: #334155;
-    --color-ring: #64748b;
-    --color-inverse: #e2e8f0;
-    --color-inverse-foreground: #0f172a;
+    --color-border: #27272a;
+    --color-border-strong: #3f3f46;
+    --color-input: #3f3f46;
+    --color-ring: #71717a;
+    --color-inverse: #e4e4e7;
+    --color-inverse-foreground: #18181b;
   }
 }
 
@@ -182,7 +189,7 @@
   }
   .eb-root .eb-select {
     appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
     background-repeat: no-repeat;
     background-position: right 12px center;
     padding-right: 32px;
