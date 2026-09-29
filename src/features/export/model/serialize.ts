@@ -66,10 +66,21 @@ function wrapperAttrs(block: BlockBase): string {
   return attrs.join(' ');
 }
 
+/**
+ * Email clients paint unstyled links in their own blue, so inline the colour
+ * the canvas shows (links inherit the block's text colour there).
+ */
+function linkStyled(html: string, color: string): string {
+  return html.replace(
+    /<a (?![^>]*style=)/g,
+    `<a style="color:${css(color)};text-decoration:underline" `,
+  );
+}
+
 function richText(block: RichTextBlock): string {
   const tag = block.type === 'heading' ? 'h2' : 'div';
   const style = `margin:0;text-align:${css(block.align)};font-size:${css(block.fontSize)}px;color:${css(block.color)};font-family:${css(block.fontFamily)};line-height:${block.type === 'heading' ? 1.3 : 1.6};font-weight:${block.type === 'heading' ? 700 : 400}`;
-  return `<${tag} style="${style}">${stripMergeTagChips(sanitizeRichHtml(block.html))}</${tag}>`;
+  return `<${tag} style="${style}">${linkStyled(stripMergeTagChips(sanitizeRichHtml(block.html)), block.color)}</${tag}>`;
 }
 
 function button(block: ButtonBlock): string {

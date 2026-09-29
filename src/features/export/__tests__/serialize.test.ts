@@ -49,6 +49,16 @@ describe('renderBlocks', () => {
     expect(renderBlocks([text])).toMatch(/<div style="margin:0;[^"]*">One<div>Two<\/div><\/div>/);
   });
 
+  it('inlines the text colour on rich text links', () => {
+    const text = {
+      ...createText(DEFAULT_BRAND_KIT, '<a href="https://a.test">x</a>'),
+      color: '#123456',
+    };
+    expect(renderBlocks([text])).toContain(
+      '<a style="color:#123456;text-decoration:underline" href="https://a.test">',
+    );
+  });
+
   it('sanitizes rich text html', () => {
     const text = createText(DEFAULT_BRAND_KIT, 'a<img src=x onerror="bad()">');
     expect(renderBlocks([text])).not.toContain('onerror');
