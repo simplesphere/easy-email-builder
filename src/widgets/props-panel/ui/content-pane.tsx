@@ -273,6 +273,10 @@ export function ContentPane({ block, update }: PaneProps) {
     case 'footer':
       return <FooterFields block={block} update={update} />;
     default:
-      return <FieldHelp>{t('noContentProps')}</FieldHelp>;
+      return (
+        <Section>
+          <FieldHelp>{t('noContentProps')}</FieldHelp>
+        </Section>
+      );
   }
 }

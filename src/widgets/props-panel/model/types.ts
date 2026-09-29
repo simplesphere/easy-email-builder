@@ -15,6 +15,7 @@ export interface TypedPaneProps<T extends Block> {
 export interface BoxInputsProps {
   spacing: BoxSpacing;
   label: string;
+  tone: 'margin' | 'padding';
   onChange: (side: SpacingSide, value: number) => void;
 }
 
@@ -36,6 +37,7 @@ export interface NumberFieldProps {
   value: number;
   min: number;
   max: number;
+  suffix?: string;
   onChange: (value: number) => void;
 }
 

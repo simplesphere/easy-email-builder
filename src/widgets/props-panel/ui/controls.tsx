@@ -10,7 +10,7 @@ import type {
   SelectRowProps,
 } from '../model/types';
 
-export function NumberRow({ label, value, min, max, onChange }: NumberFieldProps) {
+export function NumberRow({ label, value, min, max, suffix, onChange }: NumberFieldProps) {
   return (
     <Field label={label}>
       <Input
@@ -18,6 +18,7 @@ export function NumberRow({ label, value, min, max, onChange }: NumberFieldProps
         min={min}
         max={max}
         value={value}
+        suffix={suffix}
         aria-label={label}
         onChange={(event) => onChange(Number(event.target.value) || 0)}
       />

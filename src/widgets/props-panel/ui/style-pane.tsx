@@ -32,6 +32,7 @@ function RichTextStyle({ block, update }: TypedPaneProps<RichTextBlock>) {
       />
       <NumberRow
         label={t('fontSize')}
+        suffix="px"
         value={block.fontSize}
         min={10}
         max={80}
@@ -45,7 +46,7 @@ function RichTextStyle({ block, update }: TypedPaneProps<RichTextBlock>) {
 function ButtonStyle({ block, update }: TypedPaneProps<ButtonBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <AlignSegment<Align> value={block.align} onChange={(align) => update({ align })} />
       <ColorRow
         label={t('background')}
@@ -59,6 +60,7 @@ function ButtonStyle({ block, update }: TypedPaneProps<ButtonBlock>) {
       />
       <NumberRow
         label={t('borderRadius')}
+        suffix="px"
         value={block.radius}
         min={0}
         max={40}
@@ -80,9 +82,10 @@ function ButtonStyle({ block, update }: TypedPaneProps<ButtonBlock>) {
 function ImageStyle({ block, update }: TypedPaneProps<ImageBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <NumberRow
         label={t('widthPercent')}
+        suffix="%"
         value={block.width}
         min={10}
         max={100}
@@ -91,6 +94,7 @@ function ImageStyle({ block, update }: TypedPaneProps<ImageBlock>) {
       <AlignSegment<Align> value={block.align} onChange={(align) => update({ align })} />
       <NumberRow
         label={t('borderRadius')}
+        suffix="px"
         value={block.radius}
         min={0}
         max={40}
@@ -103,10 +107,11 @@ function ImageStyle({ block, update }: TypedPaneProps<ImageBlock>) {
 function DividerStyleSection({ block, update }: TypedPaneProps<DividerBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <ColorRow label={t('color')} value={block.color} onChange={(color) => update({ color })} />
       <NumberRow
         label={t('thickness')}
+        suffix="px"
         value={block.thickness}
         min={1}
         max={20}
@@ -129,9 +134,10 @@ function DividerStyleSection({ block, update }: TypedPaneProps<DividerBlock>) {
 function ContainerStyle({ block, update }: TypedPaneProps<ContainerBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <NumberRow
         label={t('columnGap')}
+        suffix="px"
         value={block.gap}
         min={0}
         max={60}
@@ -144,7 +150,7 @@ function ContainerStyle({ block, update }: TypedPaneProps<ContainerBlock>) {
 function SocialStyle({ block, update }: TypedPaneProps<SocialBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <ColorRow
         label={t('iconBackground')}
         value={block.iconBackground}
@@ -162,7 +168,7 @@ function SocialStyle({ block, update }: TypedPaneProps<SocialBlock>) {
 function MenuStyle({ block, update }: TypedPaneProps<MenuBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <ColorRow
         label={t('linkColor')}
         value={block.color}
@@ -175,7 +181,7 @@ function MenuStyle({ block, update }: TypedPaneProps<MenuBlock>) {
 function AccentStyle({ block, update }: TypedPaneProps<ProductBlock | QuoteBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <ColorRow
         label={t('accentColor')}
         value={block.accentColor}
@@ -193,9 +199,10 @@ function AccentStyle({ block, update }: TypedPaneProps<ProductBlock | QuoteBlock
 function FooterStyle({ block, update }: TypedPaneProps<FooterBlock>) {
   const t = useTranslations('props');
   return (
-    <Section>
+    <Section title={t('appearance')}>
       <NumberRow
         label={t('fontSize')}
+        suffix="px"
         value={block.fontSize}
         min={10}
         max={18}
