@@ -1,5 +1,7 @@
 /**
- * Triggers a browser download of a text blob under the given filename.
+ * Triggers a browser download of a text blob under the given filename. The
+ * anchor is attached for Firefox and the object URL outlives the click so
+ * Safari can finish reading it.
  */
 export function downloadTextFile(content: string, filename: string, mime = 'text/html'): void {
   const blob = new Blob([content], { type: mime });
@@ -7,8 +9,11 @@ export function downloadTextFile(content: string, filename: string, mime = 'text
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = filename;
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
   anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**
