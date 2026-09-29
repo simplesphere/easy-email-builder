@@ -31,6 +31,28 @@ describe('editorReducer', () => {
     expect(next.history.past).toHaveLength(1);
   });
 
+  it('coalesces consecutive edits of the same field into one undo step', () => {
+    let state = seed();
+    for (const subject of ['H', 'He', 'Hey']) {
+      state = editorReducer(state, { type: 'settings/update', patch: { subject } });
+    }
+    expect(state.history.past).toHaveLength(1);
+    state = editorReducer(state, { type: 'settings/update', patch: { preheader: 'x' } });
+    expect(state.history.past).toHaveLength(2);
+    state = editorReducer(state, { type: 'history/undo' });
+    state = editorReducer(state, { type: 'history/undo' });
+    expect(state.document.settings.subject).toBe('');
+  });
+
+  it('starts a new undo step after undo', () => {
+    let state = seed();
+    state = editorReducer(state, { type: 'document/title', title: 'A' });
+    state = editorReducer(state, { type: 'history/undo' });
+    state = editorReducer(state, { type: 'document/title', title: 'B' });
+    state = editorReducer(state, { type: 'document/title', title: 'BC' });
+    expect(state.history.past).toHaveLength(1);
+  });
+
   it('skips history when asked', () => {
     const state = seed();
     const id = state.document.blocks[0]!.id;

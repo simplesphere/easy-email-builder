@@ -12,20 +12,37 @@ import type { EditorAction, EditorState, EmailDocument } from './types';
 
 const HISTORY_LIMIT = 50;
 
-function pushHistory(state: EditorState, next: EmailDocument): EditorState {
+/**
+ * Records an undo snapshot. Consecutive edits sharing a `coalesceKey` (the
+ * same field of the same target, e.g. typing into the subject input) collapse
+ * into one step so undo does not replay every keystroke.
+ */
+function pushHistory(state: EditorState, next: EmailDocument, coalesceKey?: string): EditorState {
   if (next === state.document) return state;
+  if (coalesceKey && coalesceKey === state.history.coalesceKey) {
+    return { document: next, history: { ...state.history, future: [] } };
+  }
   return {
     document: next,
     history: {
       past: [...state.history.past.slice(-HISTORY_LIMIT + 1), state.document],
       future: [],
+      coalesceKey,
     },
   };
 }
 
-function withBlocks(state: EditorState, blocks: EmailDocument['blocks']): EditorState {
+function withBlocks(
+  state: EditorState,
+  blocks: EmailDocument['blocks'],
+  coalesceKey?: string,
+): EditorState {
   if (blocks === state.document.blocks) return state;
-  return pushHistory(state, { ...state.document, blocks });
+  return pushHistory(state, { ...state.document, blocks }, coalesceKey);
+}
+
+function patchKey(scope: string, patch: object): string {
+  return `${scope}:${Object.keys(patch).sort().join(',')}`;
 }
 
 /**
@@ -39,14 +56,16 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         ? pushHistory(state, action.document)
         : { ...state, document: action.document };
     case 'document/title':
-      return pushHistory(state, { ...state.document, title: action.title });
+      return pushHistory(state, { ...state.document, title: action.title }, 'title');
     case 'blocks/insert':
       return withBlocks(state, insertBlock(state.document.blocks, action.block, action.target));
     case 'blocks/replaceAll':
       return withBlocks(state, action.blocks);
     case 'blocks/update': {
       const blocks = updateBlock(state.document.blocks, action.id, action.patch);
-      if (!action.skipHistory) return withBlocks(state, blocks);
+      if (!action.skipHistory) {
+        return withBlocks(state, blocks, patchKey(`block:${action.id}`, action.patch));
+      }
       return { ...state, document: { ...state.document, blocks } };
     }
     case 'blocks/move':
@@ -71,15 +90,17 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'blocks/clear':
       return withBlocks(state, []);
     case 'settings/update':
-      return pushHistory(state, {
-        ...state.document,
-        settings: { ...state.document.settings, ...action.patch },
-      });
+      return pushHistory(
+        state,
+        { ...state.document, settings: { ...state.document.settings, ...action.patch } },
+        patchKey('settings', action.patch),
+      );
     case 'brand/update':
-      return pushHistory(state, {
-        ...state.document,
-        brandKit: { ...state.document.brandKit, ...action.patch },
-      });
+      return pushHistory(
+        state,
+        { ...state.document, brandKit: { ...state.document.brandKit, ...action.patch } },
+        patchKey('brand', action.patch),
+      );
     case 'history/checkpoint':
       return {
         ...state,

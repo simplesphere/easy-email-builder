@@ -277,6 +277,7 @@ export type EditorAction =
 export interface EditorHistory {
   past: EmailDocument[];
   future: EmailDocument[];
+  coalesceKey?: string;
 }
 
 export interface EditorState {
