@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { SYSTEM_TAG_KEYS, useEditor } from '@features/editor';
-import { renderEmailBody } from '@features/export';
+import { renderEmailBody, renderEmailDocument } from '@features/export';
 import { insertMergeTagInto } from '@features/merge-tags';
 import { useTranslations } from '@shared/lib/i18n';
 import { Button, Modal, useToast } from '@shared/ui';
@@ -11,7 +11,7 @@ export function PreviewDialog({ onClose }: SimpleDialogProps) {
   const t = useTranslations('dialogs');
   const tc = useTranslations('common');
   const { state } = useEditor();
-  const html = renderEmailBody(state.document);
+  const html = renderEmailDocument(state.document);
   return (
     <Modal
       open
@@ -24,21 +24,12 @@ export function PreviewDialog({ onClose }: SimpleDialogProps) {
         </Button>
       }
     >
-      <div
-        className="flex h-[600px] w-full justify-center overflow-auto rounded-lg border border-border p-6"
-        style={{ background: state.document.settings.pageBg }}
-      >
-        <div
-          className="h-fit rounded-lg p-6 shadow-sm"
-          style={{
-            width: state.document.settings.width,
-            maxWidth: '100%',
-            background: state.document.settings.bgColor,
-            fontFamily: state.document.brandKit.bodyFont,
-          }}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-      </div>
+      <iframe
+        title={t('preview')}
+        sandbox=""
+        srcDoc={html}
+        className="h-[600px] w-full rounded-lg border border-border bg-card"
+      />
     </Modal>
   );
 }
