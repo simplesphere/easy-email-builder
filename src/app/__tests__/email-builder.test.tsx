@@ -72,6 +72,26 @@ describe('EmailBuilder', () => {
     expect(container.querySelectorAll('[data-block-id]')).toHaveLength(2);
   });
 
+  it('renders the preview in a sandboxed iframe', async () => {
+    const user = userEvent.setup();
+    setup({ defaultTemplateId: 'welcome' });
+    await user.click(screen.getByRole('button', { name: 'Preview' }));
+    const frame = within(screen.getByRole('dialog', { name: 'Preview' })).getByTitle('Preview');
+    expect(frame).toHaveAttribute('sandbox', '');
+    expect(frame.getAttribute('srcdoc')).toContain('Welcome to Acme!');
+  });
+
+  it('keeps tab focus inside open dialogs', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: 'Button' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Button' });
+    for (let i = 0; i < 12; i += 1) {
+      await user.tab();
+      expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    }
+  });
+
   it('switches device preview', async () => {
     const user = userEvent.setup();
     setup();
