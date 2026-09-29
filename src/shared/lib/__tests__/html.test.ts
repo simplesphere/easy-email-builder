@@ -1,4 +1,13 @@
-import { escapeHtml, htmlToText, mergeTagHtml, stripMergeTagChips, textToHtml } from '../html';
+import {
+  escapeHtml,
+  htmlToText,
+  mergeTagHtml,
+  normalizeLinkUrl,
+  safeUrl,
+  sanitizeRichHtml,
+  stripMergeTagChips,
+  textToHtml,
+} from '../html';
 
 describe('html helpers', () => {
   it('escapes special characters', () => {
@@ -19,5 +28,57 @@ describe('html helpers', () => {
 
   it('flattens html to text', () => {
     expect(htmlToText('<p>Hi <b>there</b></p>')).toBe('Hi there');
+  });
+
+  it('does not execute handlers while flattening html', () => {
+    const spy = jest.fn();
+    (window as unknown as { __xss: jest.Mock }).__xss = spy;
+    htmlToText('<img src="x" onerror="window.__xss()">');
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('safeUrl', () => {
+  it.each(['https://a.com', 'http://a.com', 'mailto:a@b.c', 'tel:123', '#top', '/path', '{{url}}'])(
+    'keeps %s',
+    (url) => {
+      expect(safeUrl(url)).toBe(url);
+    },
+  );
+
+  it.each([
+    'javascript:alert(1)',
+    'JaVaScRiPt:alert(1)',
+    'java\tscript:alert(1)',
+    'data:text/html,x',
+  ])('neutralises %s', (url) => {
+    expect(safeUrl(url)).toBe('#');
+  });
+
+  it('adds https to bare domains', () => {
+    expect(normalizeLinkUrl('example.com')).toBe('https://example.com');
+    expect(normalizeLinkUrl('javascript:alert(1)')).toBe('#');
+  });
+});
+
+describe('sanitizeRichHtml', () => {
+  it('keeps inline formatting and merge chips', () => {
+    const html = `<b>Hi</b> <a href="https://a.com">x</a> ${mergeTagHtml('firstName')}`;
+    expect(sanitizeRichHtml(html)).toBe(html);
+  });
+
+  it('drops scripts, handlers and unsafe urls', () => {
+    const out = sanitizeRichHtml(
+      '<p onclick="x()">a<script>bad()</script><img src=x onerror="bad()"><a href="javascript:bad()">b</a></p>',
+    );
+    expect(out).toBe('<p>a<a href="#">b</a></p>');
+  });
+
+  it('unwraps unknown tags but keeps their text', () => {
+    expect(sanitizeRichHtml('<article><em>ok</em></article>')).toBe('<em>ok</em>');
+  });
+
+  it('removes styles that load resources', () => {
+    expect(sanitizeRichHtml('<span style="background:url(x)">a</span>')).toBe('<span>a</span>');
   });
 });
