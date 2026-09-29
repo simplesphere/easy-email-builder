@@ -44,6 +44,8 @@ function loadInitialDocument(
 /**
  * Owns the document, undo history, transient UI state and the saved-block
  * library. Persists to localStorage (debounced) unless `storageKey` is null.
+ * `onChange` is read through a ref so an inline callback that re-renders the
+ * host does not retrigger persistence.
  */
 export function EditorProvider({
   children,
@@ -57,6 +59,11 @@ export function EditorProvider({
   const [savedBlocks, setSavedBlocks] = useState<SavedBlock[]>(initial.savedBlocks);
   const editableRef = useRef<HTMLElement | null>(null);
   const isFirstRender = useRef(true);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -71,12 +78,12 @@ export function EditorProvider({
           savedBlocks,
         } satisfies PersistedState);
       }
-      onChange?.(state.document);
+      onChangeRef.current?.(state.document);
       logger.debug('document persisted');
       setUi((prev) => ({ ...prev, saveStatus: 'saved' }));
     }, SAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [state.document, savedBlocks, storageKey, onChange]);
+  }, [state.document, savedBlocks, storageKey]);
 
   const value = useMemo<EditorContextValue>(
     () => ({

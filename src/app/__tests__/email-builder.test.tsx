@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { EmailBuilder } from '../ui/email-builder';
 
@@ -171,5 +172,34 @@ describe('EmailBuilder extras', () => {
     await user.click(screen.getByRole('button', { name: 'Rewrite with AI' }));
     await user.click(screen.getByRole('button', { name: 'Make shorter' }));
     expect(await screen.findByText('Rewritten copy')).toBeInTheDocument();
+  });
+});
+
+describe('EmailBuilder onChange', () => {
+  it('does not loop when an inline onChange re-renders the host', () => {
+    jest.useFakeTimers();
+    const spy = jest.fn();
+    function Host() {
+      const [, setCount] = useState(0);
+      return (
+        <EmailBuilder
+          storageKey={null}
+          defaultTemplateId={null}
+          onChange={(doc) => {
+            spy(doc);
+            setCount((c) => c + 1);
+          }}
+        />
+      );
+    }
+    render(<Host />);
+    fireEvent.change(screen.getByLabelText('Email title'), { target: { value: 'Launch' } });
+    for (let i = 0; i < 5; i += 1) {
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+    }
+    expect(spy).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
   });
 });
