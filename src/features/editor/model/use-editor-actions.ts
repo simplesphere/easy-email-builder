@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useEditor } from './store';
-import type { ActiveDialog, Block, Device, DropTarget, PropsTab, RightPanel } from './types';
+import type { ActiveDialog, Block, Device, DropTarget, PropsTab } from './types';
 
 /**
  * Convenience wrappers around the reducer and UI state so widgets never build
@@ -10,22 +10,7 @@ export function useEditorActions() {
   const { dispatch, setUi, state } = useEditor();
 
   const select = useCallback(
-    (id: string | null) =>
-      setUi((prev) => ({
-        ...prev,
-        selectedId: id,
-        rightPanel: id ? 'props' : prev.rightPanel === 'props' ? 'none' : prev.rightPanel,
-      })),
-    [setUi],
-  );
-
-  const setRightPanel = useCallback(
-    (panel: RightPanel) =>
-      setUi((prev) => ({
-        ...prev,
-        rightPanel: panel,
-        selectedId: panel === 'props' ? prev.selectedId : null,
-      })),
+    (id: string | null) => setUi((prev) => ({ ...prev, selectedId: id })),
     [setUi],
   );
 
@@ -74,7 +59,6 @@ export function useEditorActions() {
   return useMemo(
     () => ({
       select,
-      setRightPanel,
       openDialog,
       closeDialog,
       setDevice,
@@ -91,7 +75,6 @@ export function useEditorActions() {
     }),
     [
       select,
-      setRightPanel,
       openDialog,
       closeDialog,
       setDevice,

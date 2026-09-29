@@ -133,8 +133,8 @@ export function Topbar(props: TopbarProps) {
         </IconButton>
         <IconButton
           label={t('settings')}
-          active={ui.rightPanel === 'settings'}
-          onClick={() => actions.setRightPanel(ui.rightPanel === 'settings' ? 'none' : 'settings')}
+          active={!ui.selectedId}
+          onClick={() => actions.select(null)}
         >
           <Settings2 size={18} />
         </IconButton>

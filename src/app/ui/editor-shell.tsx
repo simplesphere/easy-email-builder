@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Download, FileText } from 'lucide-react';
-import { countBlocks, useEditor, useEditorActions } from '@features/editor';
+import { countBlocks, findBlock, useEditor, useEditorActions } from '@features/editor';
 import { DndProvider } from '@features/dnd';
 import { renderEmailDocument } from '@features/export';
 import { TEMPLATES, buildTemplateBlocks } from '@features/templates';
@@ -34,7 +34,7 @@ export function EditorShell({
   const tt = useTranslations('toasts');
   const ttpl = useTranslations('templates');
   const { state, ui, dispatch } = useEditor();
-  const { select, openDialog, setRightPanel } = useEditorActions();
+  const { select, openDialog } = useEditorActions();
   const { insertTool, handleDrop, insertBlock } = useBlockInsertion();
   const { toast } = useToast();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -97,7 +97,7 @@ export function EditorShell({
     if (countBlocks(state.document.blocks) > 0) openDialog({ name: 'confirmClear' });
   };
 
-  const panelOpen = ui.rightPanel !== 'none';
+  const hasSelection = !!ui.selectedId && !!findBlock(state.document.blocks, ui.selectedId);
 
   return (
     <DndProvider onDrop={handleDrop}>
@@ -128,12 +128,8 @@ export function EditorShell({
             ref={scrollRef}
             onClick={() => {
               if (ui.selectedId) select(null);
-              else if (ui.rightPanel === 'settings') setRightPanel('none');
             }}
-            className={cn(
-              'flex flex-1 flex-col items-center overflow-y-auto px-8 pt-8 pb-16 pl-[88px] transition-[padding] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
-              panelOpen && 'pr-[360px]',
-            )}
+            className="flex min-w-0 flex-1 flex-col items-center overflow-y-auto px-8 pt-8 pb-16"
             style={{ background: state.document.settings.pageBg }}
           >
             <Canvas />
@@ -144,8 +140,9 @@ export function EditorShell({
             onInsertLink={() => openDialog({ name: 'link' })}
             onAi={() => openDialog({ name: 'ai' })}
           />
-          <PropsPanel />
-          <SettingsPanel />
+          <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-card text-card-foreground">
+            {hasSelection ? <PropsPanel /> : <SettingsPanel />}
+          </aside>
         </div>
         <DialogHost onInsert={insertBlock} onApplyTemplate={applyTemplate} />
       </div>

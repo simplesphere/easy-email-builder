@@ -1,17 +1,14 @@
-import { X } from 'lucide-react';
 import { useEditor, useEditorActions } from '@features/editor';
 import type { SettingsTab } from '@features/editor';
-import { cn } from '@shared/lib/cn';
 import { useTranslations } from '@shared/lib/i18n';
-import { ColorField, Field, IconButton, Input, Section, Tabs } from '@shared/ui';
+import { ColorField, Field, Input, Section, Tabs } from '@shared/ui';
 import { BrandPane } from './brand-pane';
 import { EmailPane } from './email-pane';
 
 export function SettingsPanel() {
   const t = useTranslations('settings');
   const { state, ui, setUi, dispatch } = useEditor();
-  const { setRightPanel, openDialog } = useEditorActions();
-  const open = ui.rightPanel === 'settings';
+  const { openDialog } = useEditorActions();
   const { settings, brandKit } = state.document;
 
   const updateSettings = (patch: Partial<typeof settings>) =>
@@ -20,21 +17,10 @@ export function SettingsPanel() {
     dispatch({ type: 'brand/update', patch });
 
   return (
-    <aside
-      aria-hidden={!open}
-      className={cn(
-        'absolute top-6 right-4 bottom-6 z-[14] w-80 overflow-y-auto rounded-panel border border-border bg-card text-card-foreground shadow-panel transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
-        open ? 'translate-x-0' : 'translate-x-[calc(100%+24px)]',
-      )}
-    >
-      <div className="sticky top-0 z-[1] flex items-center justify-between rounded-t-panel bg-card px-5 pt-[18px] pb-3.5">
-        <h2 className="text-[15px] font-semibold">{t('title')}</h2>
-        <IconButton label={t('title')} onClick={() => setRightPanel('none')}>
-          <X size={18} />
-        </IconButton>
-      </div>
-      <div className="sticky top-14 z-[1] bg-card px-5">
+    <>
+      <div className="sticky top-0 z-[1] bg-card">
         <Tabs<SettingsTab>
+          className="px-3"
           value={ui.settingsTab}
           onChange={(settingsTab) => setUi((prev) => ({ ...prev, settingsTab }))}
           items={[
@@ -43,8 +29,9 @@ export function SettingsPanel() {
             { value: 'layout', label: t('tabLayout') },
           ]}
         />
+        <h2 className="border-b border-border px-5 py-3 text-[13px] font-semibold">{t('title')}</h2>
       </div>
-      <div className="p-5">
+      <div>
         {ui.settingsTab === 'email' && (
           <EmailPane settings={settings} updateSettings={updateSettings} />
         )}
@@ -60,6 +47,7 @@ export function SettingsPanel() {
             <Field label={t('width')}>
               <Input
                 type="number"
+                suffix="px"
                 min={320}
                 max={900}
                 aria-label={t('width')}
@@ -84,6 +72,6 @@ export function SettingsPanel() {
           </Section>
         )}
       </div>
-    </aside>
+    </>
   );
 }

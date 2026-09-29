@@ -20,7 +20,6 @@ const SAVE_DEBOUNCE_MS = 600;
 const initialUi: UiState = {
   selectedId: null,
   device: 'desktop',
-  rightPanel: 'settings',
   propsTab: 'style',
   settingsTab: 'email',
   dialog: null,

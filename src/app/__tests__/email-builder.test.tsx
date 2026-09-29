@@ -3,6 +3,10 @@ import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { EmailBuilder } from '../ui/email-builder';
 
+function inCanvas() {
+  return within(document.querySelector<HTMLElement>('[data-canvas]')!);
+}
+
 function setup(props: Partial<React.ComponentProps<typeof EmailBuilder>> = {}) {
   return render(<EmailBuilder storageKey={null} defaultTemplateId={null} {...props} />);
 }
@@ -10,21 +14,21 @@ function setup(props: Partial<React.ComponentProps<typeof EmailBuilder>> = {}) {
 describe('EmailBuilder', () => {
   it('renders the empty canvas hint and settings panel by default', () => {
     setup();
-    expect(screen.getByText(/Drag a block from the left/)).toBeInTheDocument();
+    expect(inCanvas().getByText(/Drag a block from the left/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Email Settings' })).toBeInTheDocument();
   });
 
   it('seeds the welcome template when asked', () => {
     setup({ defaultTemplateId: 'welcome' });
-    expect(screen.getByText('Welcome to Acme!')).toBeInTheDocument();
-    expect(screen.getByText('Get Started')).toBeInTheDocument();
+    expect(inCanvas().getByText('Welcome to Acme!')).toBeInTheDocument();
+    expect(inCanvas().getByText('Get Started')).toBeInTheDocument();
   });
 
   it('adds a heading from the sidebar and selects it', async () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByRole('button', { name: 'Heading' }));
-    expect(screen.getByText('Your heading here')).toBeInTheDocument();
+    expect(inCanvas().getByText('Your heading here')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Heading', level: 2 })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Style' })).toHaveAttribute('aria-selected', 'true');
   });
@@ -37,7 +41,7 @@ describe('EmailBuilder', () => {
     await user.clear(within(dialog).getByLabelText('Button text'));
     await user.type(within(dialog).getByLabelText('Button text'), 'Buy now');
     await user.click(within(dialog).getByRole('button', { name: 'Insert' }));
-    expect(screen.getByText('Buy now')).toBeInTheDocument();
+    expect(inCanvas().getByText('Buy now')).toBeInTheDocument();
   });
 
   it('supports undo and redo through the topbar', async () => {
@@ -47,9 +51,9 @@ describe('EmailBuilder', () => {
     const undo = screen.getByRole('button', { name: /Undo/ });
     expect(undo).toBeEnabled();
     await user.click(undo);
-    expect(screen.getByText(/Drag a block from the left/)).toBeInTheDocument();
+    expect(inCanvas().getByText(/Drag a block from the left/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Redo/ }));
-    expect(screen.queryByText(/Drag a block from the left/)).not.toBeInTheDocument();
+    expect(inCanvas().queryByText(/Drag a block from the left/)).not.toBeInTheDocument();
   });
 
   it('deletes a block from its action bar', async () => {
@@ -57,7 +61,7 @@ describe('EmailBuilder', () => {
     setup();
     await user.click(screen.getByRole('button', { name: 'Divider' }));
     await user.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(screen.getByText(/Drag a block from the left/)).toBeInTheDocument();
+    expect(inCanvas().getByText(/Drag a block from the left/)).toBeInTheDocument();
   });
 
   it('duplicates the selected block with mod+d and undoes with mod+z', async () => {
@@ -105,7 +109,7 @@ describe('EmailBuilder', () => {
     setup();
     await user.click(screen.getByRole('button', { name: 'Templates' }));
     await user.click(screen.getByText('Newsletter'));
-    expect(screen.getByText('Monthly Update')).toBeInTheDocument();
+    expect(inCanvas().getByText('Monthly Update')).toBeInTheDocument();
   });
 
   it('exports through the onExport callback', async () => {
@@ -133,9 +137,9 @@ describe('EmailBuilder extras', () => {
     await user.click(screen.getByRole('button', { name: 'Product' }));
     await user.click(screen.getByRole('button', { name: 'Testimonial' }));
     await user.click(screen.getByRole('button', { name: 'Footer' }));
-    expect(screen.getByText('Product name')).toBeInTheDocument();
-    expect(screen.getByText('Jane Doe')).toBeInTheDocument();
-    expect(screen.getByText('Unsubscribe')).toBeInTheDocument();
+    expect(inCanvas().getByText('Product name')).toBeInTheDocument();
+    expect(inCanvas().getByText('Jane Doe')).toBeInTheDocument();
+    expect(inCanvas().getByText('Unsubscribe')).toBeInTheDocument();
   });
 
   it('shows the not-configured notice when no ai provider is passed', async () => {
@@ -159,8 +163,8 @@ describe('EmailBuilder extras', () => {
     await user.click(screen.getByRole('button', { name: 'AI assistant' }));
     await user.type(screen.getByLabelText(/What should this email say/), 'Launch');
     await user.click(screen.getByRole('button', { name: 'Generate' }));
-    expect(await screen.findByText('Generated heading')).toBeInTheDocument();
-    expect(screen.queryByText('Welcome to Acme!')).not.toBeInTheDocument();
+    expect(await inCanvas().findByText('Generated heading')).toBeInTheDocument();
+    expect(inCanvas().queryByText('Welcome to Acme!')).not.toBeInTheDocument();
     expect(ai.complete).toHaveBeenCalledTimes(1);
   });
 
@@ -171,7 +175,7 @@ describe('EmailBuilder extras', () => {
     await user.click(screen.getByRole('button', { name: 'Text' }));
     await user.click(screen.getByRole('button', { name: 'Rewrite with AI' }));
     await user.click(screen.getByRole('button', { name: 'Make shorter' }));
-    expect(await screen.findByText('Rewritten copy')).toBeInTheDocument();
+    expect(await inCanvas().findByText('Rewritten copy')).toBeInTheDocument();
   });
 });
 

@@ -287,7 +287,6 @@ export interface EditorState {
 
 export type PropsTab = 'content' | 'style' | 'advanced';
 export type SettingsTab = 'email' | 'brand' | 'layout';
-export type RightPanel = 'none' | 'props' | 'settings';
 
 export interface ActiveDialog {
   name:
@@ -314,7 +313,6 @@ export interface ActiveDialog {
 export interface UiState {
   selectedId: string | null;
   device: Device;
-  rightPanel: RightPanel;
   propsTab: PropsTab;
   settingsTab: SettingsTab;
   dialog: ActiveDialog | null;
