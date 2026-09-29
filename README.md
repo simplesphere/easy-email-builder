@@ -102,7 +102,7 @@ import { createAnthropicProvider } from '@anoop/email-builder/anthropic';
 
 const ai = createAnthropicProvider({
   baseURL: 'https://your-proxy.example.com',
-  model: 'claude-opus-5',
+  model: 'claude-opus-5-5',
 });
 ```
 

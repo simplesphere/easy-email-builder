@@ -22,7 +22,7 @@ export function createAnthropicProvider(options: AnthropicProviderOptions = {}):
       baseURL: options.baseURL,
       dangerouslyAllowBrowser: true,
     });
-  const model = options.model ?? 'claude-opus-5';
+  const model = options.model ?? 'claude-opus-5-5';
   const effort = options.effort ?? 'low';
 
   return {
