@@ -32,6 +32,23 @@ describe('renderBlocks', () => {
     expect(html).toContain('href="https://x.test/?a=1&amp;b=2"');
   });
 
+  it('neutralises script urls', () => {
+    const button = createButton(DEFAULT_BRAND_KIT, { text: 'x', url: 'javascript:alert(1)' });
+    expect(renderBlocks([button])).toContain('href="#"');
+  });
+
+  it('keeps tampered style values inside their attribute', () => {
+    const heading = { ...createHeading(DEFAULT_BRAND_KIT, 'x'), color: 'red" onclick="bad()' };
+    const html = renderBlocks([heading]);
+    expect(html).not.toContain('onclick="');
+    expect(html).toContain('color:red&quot; onclick=&quot;bad()');
+  });
+
+  it('sanitizes rich text html', () => {
+    const text = createText(DEFAULT_BRAND_KIT, 'a<img src=x onerror="bad()">');
+    expect(renderBlocks([text])).not.toContain('onerror');
+  });
+
   it('omits images without a source and wraps linked images', () => {
     expect(renderBlocks([createImage({ src: '', alt: '', link: '' })])).not.toContain('<img');
     const linked = renderBlocks([
