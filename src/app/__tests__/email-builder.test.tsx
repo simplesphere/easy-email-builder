@@ -59,6 +59,19 @@ describe('EmailBuilder', () => {
     expect(screen.getByText(/Drag a block from the left/)).toBeInTheDocument();
   });
 
+  it('duplicates the selected block with mod+d and undoes with mod+z', async () => {
+    const user = userEvent.setup();
+    const { container } = setup();
+    await user.click(screen.getByRole('button', { name: 'Divider' }));
+    const root = container.querySelector<HTMLElement>('.eb-root')!;
+    fireEvent.keyDown(root, { key: 'd', ctrlKey: true });
+    expect(container.querySelectorAll('[data-block-id]')).toHaveLength(2);
+    fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
+    expect(container.querySelectorAll('[data-block-id]')).toHaveLength(1);
+    fireEvent.keyDown(root, { key: 'y', ctrlKey: true });
+    expect(container.querySelectorAll('[data-block-id]')).toHaveLength(2);
+  });
+
   it('switches device preview', async () => {
     const user = userEvent.setup();
     setup();
