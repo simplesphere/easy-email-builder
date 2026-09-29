@@ -23,7 +23,7 @@ export function RichText({ block }: RichTextProps) {
     <Tag
       ref={ref as never}
       className={cn(
-        'eb-rich-text outline-none',
+        'eb-rich-text cursor-text outline-none',
         block.type === 'heading' ? 'leading-[1.3] font-bold' : 'leading-relaxed',
       )}
       style={{

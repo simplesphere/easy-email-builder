@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import type { DragEvent } from 'react';
 import { Filter, GripVertical } from 'lucide-react';
 import { blockWrapperStyle, useEditor, useEditorActions } from '@features/editor';
 import { useDnd, writePayload } from '@features/dnd';
@@ -14,23 +16,32 @@ export function BlockView({ block }: BlockViewProps) {
   const { draggingId, setDraggingId, setIndicator } = useDnd();
   const selected = ui.selectedId === block.id;
   const hiddenNow = block.hideOnMobile && ui.device === 'mobile';
+  const editable = block.type === 'heading' || block.type === 'text';
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   if (hiddenNow) return null;
 
+  const startDrag = (event: DragEvent<HTMLElement>) => {
+    event.stopPropagation();
+    writePayload(event, { kind: 'block', blockId: block.id });
+    if (wrapperRef.current && event.currentTarget !== wrapperRef.current) {
+      event.dataTransfer.setDragImage(wrapperRef.current, 12, 12);
+    }
+    setDraggingId(block.id);
+  };
+  const endDrag = () => {
+    setDraggingId(null);
+    setIndicator(null);
+  };
+
   return (
     <div
+      ref={wrapperRef}
       data-block-id={block.id}
       data-dragging={draggingId === block.id ? 'true' : undefined}
-      draggable
-      onDragStart={(event) => {
-        event.stopPropagation();
-        writePayload(event, { kind: 'block', blockId: block.id });
-        setDraggingId(block.id);
-      }}
-      onDragEnd={() => {
-        setDraggingId(null);
-        setIndicator(null);
-      }}
+      draggable={!editable}
+      onDragStart={editable ? undefined : startDrag}
+      onDragEnd={endDrag}
       onClick={(event) => {
         event.stopPropagation();
         select(block.id);
@@ -45,9 +56,14 @@ export function BlockView({ block }: BlockViewProps) {
       style={blockWrapperStyle(block)}
     >
       <span
+        role="button"
         aria-label={t('dragToReorder')}
         data-tooltip={t('dragToReorder')}
         data-tooltip-side="right"
+        draggable
+        onDragStart={startDrag}
+        onDragEnd={endDrag}
+        onClick={(event) => event.stopPropagation()}
         className={cn(
           'absolute top-1/2 -left-7 z-[5] hidden h-[22px] w-[22px] -translate-y-1/2 cursor-grab items-center justify-center rounded bg-primary text-primary-foreground group-hover/block:flex',
           selected && 'flex',
