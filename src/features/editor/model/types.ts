@@ -287,6 +287,7 @@ export interface EditorState {
 
 export type PropsTab = 'content' | 'style' | 'advanced';
 export type SettingsTab = 'email' | 'brand' | 'layout';
+export type EditorView = 'design' | 'code';
 
 export interface ActiveDialog {
   name:
@@ -298,7 +299,6 @@ export interface ActiveDialog {
     | 'html'
     | 'merge'
     | 'preview'
-    | 'source'
     | 'confirmClear'
     | 'confirmTemplate'
     | 'saveBlock'
@@ -313,6 +313,7 @@ export interface ActiveDialog {
 export interface UiState {
   selectedId: string | null;
   device: Device;
+  view: EditorView;
   propsTab: PropsTab;
   settingsTab: SettingsTab;
   sidebarExpanded: boolean;

@@ -20,6 +20,7 @@ const SAVE_DEBOUNCE_MS = 600;
 const initialUi: UiState = {
   selectedId: null,
   device: 'desktop',
+  view: 'design',
   propsTab: 'style',
   settingsTab: 'brand',
   sidebarExpanded: false,
