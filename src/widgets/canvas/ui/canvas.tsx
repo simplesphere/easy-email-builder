@@ -16,7 +16,7 @@ export function Canvas() {
     <div
       data-canvas
       className={cn(
-        'relative min-h-[400px] w-full rounded-xl p-6 shadow-sm transition-[width] duration-200',
+        'relative min-h-[400px] w-full shrink-0 rounded-xl p-6 shadow-sm transition-[width] duration-200',
       )}
       style={{
         width: deviceWidth ?? settings.width,
