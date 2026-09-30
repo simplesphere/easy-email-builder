@@ -5,6 +5,7 @@ import { DndProvider } from '@features/dnd';
 import { renderEmailDocument } from '@features/export';
 import { TEMPLATES, buildTemplateBlocks } from '@features/templates';
 import { Canvas } from '@widgets/canvas';
+import { CodeView } from '@widgets/code-view';
 import { DialogHost } from '@widgets/dialogs';
 import { FloatToolbar } from '@widgets/float-toolbar';
 import { PropsPanel } from '@widgets/props-panel';
@@ -15,7 +16,7 @@ import { cn } from '@shared/lib/cn';
 import { downloadTextFile, slugify } from '@shared/lib/download';
 import { useTranslations } from '@shared/lib/i18n';
 import { logger } from '@shared/lib/logger';
-import { useToast } from '@shared/ui';
+import { TooltipLayer, useToast } from '@shared/ui';
 import type { EmailBuilderProps } from '../model/types';
 import { useBlockInsertion } from '../model/use-block-insertion';
 import { useKeyboardShortcuts } from '../model/use-keyboard-shortcuts';
@@ -25,14 +26,17 @@ export function EditorShell({
   onSendTest,
   onHelp,
   className,
-  defaultTemplateId = 'welcome',
+  defaultTemplateId = 'showcase',
 }: Pick<
   EmailBuilderProps,
   'onExport' | 'onSendTest' | 'onHelp' | 'className' | 'defaultTemplateId'
 >) {
   const t = useTranslations('topbar');
   const tt = useTranslations('toasts');
+  const tc = useTranslations('canvas');
   const ttpl = useTranslations('templates');
+  const tp = useTranslations('props');
+  const ts = useTranslations('settings');
   const { state, ui, dispatch } = useEditor();
   const { select, openDialog } = useEditorActions();
   const { insertTool, handleDrop, insertBlock } = useBlockInsertion();
@@ -42,6 +46,16 @@ export function EditorShell({
   const seeded = useRef(false);
 
   useKeyboardShortcuts(rootRef);
+
+  useEffect(() => {
+    const area = scrollRef.current;
+    if (!area) return;
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target as HTMLElement).closest('[data-block-id]')) select(null);
+    };
+    area.addEventListener('click', onClick);
+    return () => area.removeEventListener('click', onClick);
+  }, [select]);
 
   useEffect(() => {
     if (seeded.current) return;
@@ -111,7 +125,6 @@ export function EditorShell({
       >
         <Topbar
           onPreview={() => openDialog({ name: 'preview' })}
-          onViewSource={() => openDialog({ name: 'source' })}
           onExport={exportHtml}
           onSendTest={sendTest}
           onClear={clearCanvas}
@@ -124,30 +137,33 @@ export function EditorShell({
             onMergeTagClick={() => openDialog({ name: 'merge' })}
             onAiClick={() => openDialog({ name: 'ai' })}
           />
-          <div
+          <main
             ref={scrollRef}
-            onClick={() => {
-              if (ui.selectedId) select(null);
-            }}
+            aria-label={tc('regionLabel')}
             className={cn(
-              'flex min-w-0 flex-1 flex-col items-center overflow-y-auto pt-8 pr-[360px] pb-16 transition-[padding] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
+              'flex min-w-0 flex-1 flex-col items-center overflow-y-auto pr-[360px] transition-[padding] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
               ui.sidebarExpanded ? 'pl-[312px]' : 'pl-[96px]',
+              ui.view === 'code' ? 'py-4' : 'pt-8 pb-16',
             )}
             style={{ background: state.document.settings.pageBg }}
           >
-            <Canvas />
-          </div>
+            {ui.view === 'code' ? <CodeView /> : <Canvas />}
+          </main>
           <FloatToolbar
             scrollContainerRef={scrollRef}
             onInsertMergeTag={() => openDialog({ name: 'merge' })}
             onInsertLink={() => openDialog({ name: 'link' })}
             onAi={() => openDialog({ name: 'ai' })}
           />
-          <aside className="absolute top-4 right-4 bottom-4 z-[15] w-80 overflow-y-auto rounded-panel border border-border bg-card text-card-foreground shadow-panel [scrollbar-width:thin]">
+          <aside
+            aria-label={hasSelection ? tp('title') : ts('title')}
+            className="absolute top-4 right-4 bottom-4 z-[15] w-80 overflow-y-auto rounded-panel border border-border bg-card text-card-foreground shadow-panel [scrollbar-width:thin]"
+          >
             {hasSelection ? <PropsPanel /> : <SettingsPanel />}
           </aside>
         </div>
         <DialogHost onInsert={insertBlock} onApplyTemplate={applyTemplate} />
+        <TooltipLayer rootRef={rootRef} />
       </div>
     </DndProvider>
   );

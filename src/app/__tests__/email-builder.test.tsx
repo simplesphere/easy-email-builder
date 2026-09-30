@@ -207,3 +207,109 @@ describe('EmailBuilder onChange', () => {
     jest.useRealTimers();
   });
 });
+
+describe('EmailBuilder code view', () => {
+  it('applies edited html back to the canvas and strips scripts', async () => {
+    const user = userEvent.setup();
+    setup({ defaultTemplateId: 'welcome' });
+    await user.click(screen.getByRole('radio', { name: 'Code' }));
+    const editor = screen.getByLabelText<HTMLTextAreaElement>('Email body HTML, editable');
+    expect(editor.value).toContain('<!--eb:block');
+    expect(editor.value).toContain('\n  <tr>');
+    fireEvent.change(editor, {
+      target: {
+        value: editor.value
+          .replace('Welcome to Acme!', 'Edited<script>bad()</script>')
+          .replace('>Get Started<', '>Go now<'),
+      },
+    });
+    await user.click(screen.getByRole('button', { name: 'Apply changes' }));
+    await user.click(screen.getByRole('radio', { name: 'Design' }));
+    expect(inCanvas().getByText('Edited')).toBeInTheDocument();
+    expect(inCanvas().getByText('Go now')).toBeInTheDocument();
+    expect(document.querySelector('[data-canvas] script')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(inCanvas().getByText('Welcome to Acme!')).toBeInTheDocument();
+  });
+
+  it('applies pending edits when switching back to design', async () => {
+    const user = userEvent.setup();
+    setup({ defaultTemplateId: 'welcome' });
+    await user.click(screen.getByRole('radio', { name: 'Code' }));
+    const editor = screen.getByLabelText<HTMLTextAreaElement>('Email body HTML, editable');
+    fireEvent.change(editor, {
+      target: { value: editor.value.replace('Welcome to Acme!', 'Auto applied') },
+    });
+    await user.click(screen.getByRole('radio', { name: 'Design' }));
+    expect(inCanvas().getByText('Auto applied')).toBeInTheDocument();
+    expect(screen.getAllByText('Code changes applied')).toHaveLength(1);
+  });
+
+  it('shows the full export read only', async () => {
+    const user = userEvent.setup();
+    setup({ defaultTemplateId: 'welcome' });
+    await user.click(screen.getByRole('radio', { name: 'Code' }));
+    await user.click(screen.getByRole('tab', { name: 'Full HTML' }));
+    const full = screen.getByLabelText<HTMLTextAreaElement>('Full exported HTML, read only');
+    expect(full).toHaveAttribute('readonly');
+    expect(full.value).toContain('<!DOCTYPE html>');
+    expect(full.value).not.toContain('eb:block');
+  });
+});
+
+describe('EmailBuilder accessibility and ai menu', () => {
+  it('seeds the showcase template by default', () => {
+    render(<EmailBuilder storageKey={null} />);
+    expect(inCanvas().getByText('Build emails people love to open')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-block-id]').length).toBeGreaterThan(30);
+  });
+
+  it('shows a tooltip for sidebar tools on hover', () => {
+    setup();
+    fireEvent.pointerOver(screen.getByRole('button', { name: 'Heading' }));
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Heading');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Heading' }), { key: 'Escape' });
+    expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument();
+  });
+
+  it('selects a block from the keyboard', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: 'Divider' }));
+    await user.keyboard('{Escape}');
+    const block = screen.getByRole('group', { name: 'Divider block' });
+    act(() => block.focus());
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
+  });
+
+  it('returns focus to the opener when a dialog closes', async () => {
+    const user = userEvent.setup();
+    setup();
+    const opener = screen.getByRole('button', { name: 'Preview' });
+    await user.click(opener);
+    await user.keyboard('{Escape}');
+    expect(opener).toHaveFocus();
+  });
+
+  it('proofreads every text block from the ai menu', async () => {
+    const user = userEvent.setup();
+    const ai = {
+      complete: jest.fn(async ({ prompt }: { prompt: string }) => {
+        const items = JSON.parse(prompt) as Array<{ id: string; html: string }>;
+        return JSON.stringify([
+          { id: items[0]!.id, html: 'Fixed <b>heading</b><img src=x onerror="bad()">' },
+          { id: 'unknown', html: 'ignored' },
+        ]);
+      }),
+    };
+    setup({ ai, defaultTemplateId: 'welcome' });
+    await user.click(screen.getByRole('button', { name: 'AI' }));
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(screen.getByRole('tab', { name: 'Proofread' })).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByRole('button', { name: 'Check spelling' }));
+    expect(await inCanvas().findByText('heading')).toBeInTheDocument();
+    expect(document.querySelector('[data-canvas] img[onerror]')).toBeNull();
+    expect(inCanvas().queryByText('ignored')).not.toBeInTheDocument();
+  });
+});
