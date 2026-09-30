@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Image as ImageIcon, Play } from 'lucide-react';
 import { useTranslations } from '@shared/lib/i18n';
-import { SOCIAL_ICON_SVG } from '@features/export';
+import { SOCIAL_GLYPHS, SOCIAL_NAMES } from '@features/export';
+import { sanitizeEmailHtml } from '@shared/lib/html';
 import { useEditor } from '@features/editor';
 import type {
   ButtonBlock,
@@ -83,10 +85,12 @@ function SocialContent({ block }: TypedBlockProps<SocialBlock>) {
       {block.links.map((link, index) => (
         <span
           key={`${link.platform}-${index}`}
-          className="flex h-9 w-9 items-center justify-center rounded-full [&_svg]:h-[18px] [&_svg]:w-[18px]"
+          title={SOCIAL_NAMES[link.platform]}
+          className="flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-bold"
           style={{ background: block.iconBackground, color: block.iconColor }}
-          dangerouslySetInnerHTML={{ __html: SOCIAL_ICON_SVG[link.platform] }}
-        />
+        >
+          {SOCIAL_GLYPHS[link.platform]}
+        </span>
       ))}
     </div>
   );
@@ -129,12 +133,25 @@ function SpacerContent({ block }: TypedBlockProps<SpacerBlock>) {
   );
 }
 
+/**
+ * Shows custom HTML the way it will be sent. The markup is sanitized first and
+ * pointer events are off so links and images cannot navigate the editor.
+ */
 function HtmlContent({ block }: TypedBlockProps<HtmlBlock>) {
   const t = useTranslations('canvas');
+  const html = useMemo(() => sanitizeEmailHtml(block.code), [block.code]);
+  if (!html.trim()) {
+    return (
+      <pre className="rounded-md border border-dashed border-border-strong bg-subtle p-3 font-mono text-xs text-secondary-foreground">
+        {t('emptyHtml')}
+      </pre>
+    );
+  }
   return (
-    <pre className="rounded-md border border-dashed border-border-strong bg-subtle p-3 font-mono text-xs break-all whitespace-pre-wrap text-secondary-foreground">
-      {block.code || t('emptyHtml')}
-    </pre>
+    <div
+      className="pointer-events-none overflow-hidden"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }
 

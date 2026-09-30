@@ -11,6 +11,7 @@ import { BlockContent } from './block-content';
 
 export function BlockView({ block }: BlockViewProps) {
   const t = useTranslations('canvas');
+  const tb = useTranslations('blocks');
   const { ui } = useEditor();
   const { select } = useEditorActions();
   const { draggingId, setDraggingId, setIndicator } = useDnd();
@@ -42,9 +43,23 @@ export function BlockView({ block }: BlockViewProps) {
       draggable={!editable}
       onDragStart={editable ? undefined : startDrag}
       onDragEnd={endDrag}
+      role="group"
+      aria-label={t('blockLabel', { type: tb(block.type) })}
+      tabIndex={0}
       onClick={(event) => {
         event.stopPropagation();
         select(block.id);
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        select(block.id);
+      }}
+      onFocus={(event) => {
+        if (event.target === event.currentTarget && event.target.matches(':focus-visible')) {
+          select(block.id);
+        }
       }}
       className={cn(
         'group/block relative mb-1 cursor-pointer rounded-md outline-2 outline-transparent transition-[outline-color]',
@@ -56,8 +71,7 @@ export function BlockView({ block }: BlockViewProps) {
       style={blockWrapperStyle(block)}
     >
       <span
-        role="button"
-        aria-label={t('dragToReorder')}
+        aria-hidden
         data-tooltip={t('dragToReorder')}
         data-tooltip-side="right"
         draggable

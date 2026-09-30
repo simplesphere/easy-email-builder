@@ -54,13 +54,12 @@ export function BlockList({ blocks, parent, emptyLabel }: BlockListProps) {
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      onClick={(event) => {
-        if (isColumn) event.stopPropagation();
-      }}
       className={cn(
+        isColumn && 'min-h-[60px] rounded-md border border-dashed transition-colors',
+        isColumn && blocks.length > 0 && 'border-transparent hover:border-border-strong',
         isColumn &&
-          'min-h-[60px] rounded-md border border-dashed border-border-strong bg-subtle p-2 transition-colors',
-        isColumn && blocks.length === 0 && 'flex min-h-20 items-center justify-center',
+          blocks.length === 0 &&
+          'flex min-h-20 items-center justify-center border-border-strong bg-subtle p-2',
         isColumn && over && 'border-primary bg-primary-soft',
       )}
     >
