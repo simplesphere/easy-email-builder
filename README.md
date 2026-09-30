@@ -24,11 +24,16 @@ email service provider.
 - **Device preview** for desktop, tablet and mobile, plus per-block "hide on mobile"
 - **Display conditions** per block for conditional rendering downstream
 - **Undo / redo** with keyboard shortcuts, autosave to localStorage, saved block library
-- **8 starter templates**: welcome, newsletter, announcement, order confirmation, seasonal sale,
-  event invitation, abandoned cart, feedback request
-- **AI assistant** (optional, bring your own provider) to generate a whole email from a brief or
-  rewrite the selected text block
-- **Export** as a full HTML document, view source, preview, and callbacks for your own backend
+- **9 starter templates**: showcase (one of every block), welcome, newsletter, announcement, order
+  confirmation, seasonal sale, event invitation, abandoned cart, feedback request
+- **AI assistant** (optional, bring your own provider) to generate a whole email from a brief,
+  rewrite the selected text block, or proofread every text block at once
+- **Email-client-safe export**: table layout, inline styles, bulletproof buttons, Outlook ghost
+  tables, stacking columns and client resets for Gmail, Outlook and Apple Mail
+- **Code view**: a Design / Code toggle with formatted, syntax-coloured HTML you can edit and apply
+  back to the design
+- **Accessible editor**: keyboard reachable blocks and menus, visible focus, tooltips on hover and
+  focus, WCAG AA contrast, reduced-motion support
 - **i18n ready**: every string is overridable through a messages prop
 - **Zero global CSS leakage**: styles are scoped under `.eb-root`, no Tailwind preflight shipped
 
@@ -60,18 +65,18 @@ export function Page() {
 
 ### Props
 
-| Prop                | Type                             | Notes                                             |
-| ------------------- | -------------------------------- | ------------------------------------------------- |
-| `initialDocument`   | `Partial<EmailDocument>`         | Seed title, blocks, settings or brand kit         |
-| `storageKey`        | `string \| null`                 | localStorage key. `null` disables persistence     |
-| `onChange`          | `(doc) => void`                  | Debounced, fires after each edit                  |
-| `onExport`          | `(html, doc) => void`            | Replaces the default file download                |
-| `onSendTest`        | `(html, doc) => void`            | Wire to your backend                              |
-| `onHelp`            | `() => void`                     | Help menu item                                    |
-| `messages`          | `MessageTree`                    | Override any UI copy                              |
-| `logSink`           | `(level, message, meta) => void` | Receive telemetry                                 |
-| `defaultTemplateId` | `string \| null`                 | Template applied to an empty canvas (`'welcome'`) |
-| `ai`                | `AiProvider \| null`             | Enables the AI assistant (see below)              |
+| Prop                | Type                             | Notes                                              |
+| ------------------- | -------------------------------- | -------------------------------------------------- |
+| `initialDocument`   | `Partial<EmailDocument>`         | Seed title, blocks, settings or brand kit          |
+| `storageKey`        | `string \| null`                 | localStorage key. `null` disables persistence      |
+| `onChange`          | `(doc) => void`                  | Debounced, fires after each edit                   |
+| `onExport`          | `(html, doc) => void`            | Replaces the default file download                 |
+| `onSendTest`        | `(html, doc) => void`            | Wire to your backend                               |
+| `onHelp`            | `() => void`                     | Help menu item                                     |
+| `messages`          | `MessageTree`                    | Override any UI copy                               |
+| `logSink`           | `(level, message, meta) => void` | Receive telemetry                                  |
+| `defaultTemplateId` | `string \| null`                 | Template applied to an empty canvas (`'showcase'`) |
+| `ai`                | `AiProvider \| null`             | Enables the AI assistant (see below)               |
 
 ## AI assistant
 
@@ -127,8 +132,11 @@ For the local demo, copy `.env.example` to `.env` and set `VITE_ANTHROPIC_API_KE
 - Link, button, image and menu URLs with script-capable schemes (`javascript:`, `data:`, ...)
   are exported as `#`. Merge tags such as `{{unsubscribeUrl}}` pass through.
 - The preview renders inside a sandboxed iframe with scripts disabled.
-- **Raw HTML blocks are exported verbatim.** Treat documents from untrusted sources accordingly
-  before sending them.
+- Custom HTML blocks and everything typed in the Code view are sanitised to an email-safe
+  allowlist: scripts, frames, forms, event handlers, comments, `url()` styles and script-capable
+  URLs are removed before the markup reaches the canvas or the export.
+- AI output is treated as untrusted: proofreading replies are sanitised and can only update the
+  text blocks that were sent.
 
 ## Development
 
