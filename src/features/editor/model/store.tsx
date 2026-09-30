@@ -21,7 +21,8 @@ const initialUi: UiState = {
   selectedId: null,
   device: 'desktop',
   propsTab: 'style',
-  settingsTab: 'email',
+  settingsTab: 'brand',
+  sidebarExpanded: false,
   dialog: null,
   saveStatus: 'saved',
 };

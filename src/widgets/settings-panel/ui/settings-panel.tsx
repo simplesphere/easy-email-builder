@@ -18,7 +18,7 @@ export function SettingsPanel() {
 
   return (
     <>
-      <div className="sticky top-0 z-[1] bg-card">
+      <div className="sticky top-0 z-[1] rounded-t-panel bg-card">
         <Tabs<SettingsTab>
           className="px-3"
           value={ui.settingsTab}

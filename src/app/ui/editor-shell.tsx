@@ -129,7 +129,10 @@ export function EditorShell({
             onClick={() => {
               if (ui.selectedId) select(null);
             }}
-            className="flex min-w-0 flex-1 flex-col items-center overflow-y-auto px-8 pt-8 pb-16"
+            className={cn(
+              'flex min-w-0 flex-1 flex-col items-center overflow-y-auto pt-8 pr-[360px] pb-16 transition-[padding] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
+              ui.sidebarExpanded ? 'pl-[312px]' : 'pl-[96px]',
+            )}
             style={{ background: state.document.settings.pageBg }}
           >
             <Canvas />
@@ -140,7 +143,7 @@ export function EditorShell({
             onInsertLink={() => openDialog({ name: 'link' })}
             onAi={() => openDialog({ name: 'ai' })}
           />
-          <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-card text-card-foreground">
+          <aside className="absolute top-4 right-4 bottom-4 z-[15] w-80 overflow-y-auto rounded-panel border border-border bg-card text-card-foreground shadow-panel [scrollbar-width:thin]">
             {hasSelection ? <PropsPanel /> : <SettingsPanel />}
           </aside>
         </div>

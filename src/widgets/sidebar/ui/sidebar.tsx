@@ -39,14 +39,22 @@ function LibraryItem({
       onClick={onClick}
       onDragStart={onDragStart}
       className={cn(
-        'group flex items-center rounded-lg transition-colors active:cursor-grabbing',
-        compact ? 'justify-center p-0.5' : 'w-full gap-3 px-2 py-1.5 text-left hover:bg-muted',
+        'group flex items-center rounded-xl transition-colors active:cursor-grabbing',
+        compact
+          ? 'relative h-10 w-10 shrink-0 justify-center text-muted-foreground hover:bg-muted hover:text-foreground'
+          : 'w-full gap-3 px-2 py-1.5 text-left hover:bg-muted',
       )}
     >
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-subtle text-muted-foreground transition-colors group-hover:border-primary-muted group-hover:bg-primary-soft group-hover:text-primary">
+      <span
+        className={cn(
+          'flex shrink-0 items-center justify-center',
+          !compact &&
+            'relative h-9 w-9 rounded-lg border border-border bg-subtle text-muted-foreground transition-colors group-hover:border-primary-muted group-hover:bg-primary-soft group-hover:text-primary',
+        )}
+      >
         <Icon size={16} />
         {badge > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+          <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
             {badge}
           </span>
         )}
@@ -71,13 +79,13 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
   const t = useTranslations('sidebar');
   const tp = useTranslations('popovers');
   const tt = useTranslations('toasts');
-  const { savedBlocks, setSavedBlocks } = useEditor();
+  const { savedBlocks, setSavedBlocks, ui, setUi } = useEditor();
   const { insertBlock } = useEditorActions();
   const { toast } = useToast();
   const savedBtnRef = useRef<HTMLButtonElement>(null);
   const [savedOpen, setSavedOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const closeSaved = useCallback(() => setSavedOpen(false), []);
+  const expanded = ui.sidebarExpanded;
   const compact = !expanded;
 
   const toolItems = (group: ToolGroup) =>
@@ -126,14 +134,18 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
     <>
       <aside
         className={cn(
-          'flex shrink-0 flex-col overflow-y-auto border-r border-border bg-card [scrollbar-width:thin]',
-          expanded ? 'w-[272px]' : 'w-16 items-center',
+          'absolute left-4 z-20 flex flex-col overflow-y-auto rounded-panel border border-border bg-card shadow-panel [scrollbar-width:none]',
+          expanded
+            ? 'top-4 bottom-4 w-[272px]'
+            : 'top-1/2 max-h-[calc(100%-32px)] -translate-y-1/2 items-center p-2',
         )}
       >
         <div
           className={cn(
-            'flex w-full items-center border-b border-border py-2.5',
-            expanded ? 'justify-between px-5' : 'justify-center',
+            'flex w-full shrink-0 items-center',
+            expanded
+              ? 'sticky top-0 z-[1] justify-between border-b border-border bg-card px-5 py-2.5'
+              : 'justify-center pb-1',
           )}
         >
           {expanded && <span className="text-[13px] font-semibold">{t('library')}</span>}
@@ -142,7 +154,8 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
             tooltipSide="right"
             label={expanded ? t('collapseSidebar') : t('expandSidebar')}
             aria-expanded={expanded}
-            onClick={() => setExpanded((value) => !value)}
+            className={cn(!expanded && 'h-10 w-10 rounded-xl')}
+            onClick={() => setUi((prev) => ({ ...prev, sidebarExpanded: !prev.sidebarExpanded }))}
           >
             {expanded ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
           </IconButton>
@@ -162,13 +175,14 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
             </Section>
           </>
         ) : (
-          <div className="flex flex-col items-center gap-1 py-3">
+          <div className="flex flex-col items-center gap-0.5">
             {TOOL_GROUPS.map((group) => (
               <Fragment key={group}>
+                <div className="mx-2 my-1.5 h-px w-6 shrink-0 bg-border" />
                 {toolItems(group)}
-                <div className="my-1 h-px w-8 bg-border" />
               </Fragment>
             ))}
+            <div className="mx-2 my-1.5 h-px w-6 shrink-0 bg-border" />
             {extraItems}
           </div>
         )}
