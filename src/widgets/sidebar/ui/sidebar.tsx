@@ -79,6 +79,7 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
   const t = useTranslations('sidebar');
   const tp = useTranslations('popovers');
   const tt = useTranslations('toasts');
+  const tc = useTranslations('common');
   const { savedBlocks, setSavedBlocks, ui, setUi } = useEditor();
   const { insertBlock } = useEditorActions();
   const { toast } = useToast();
@@ -133,6 +134,7 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
   return (
     <>
       <aside
+        aria-label={t('library')}
         className={cn(
           'absolute left-4 z-20 flex flex-col overflow-y-auto rounded-panel border border-border bg-card shadow-panel [scrollbar-width:none]',
           expanded
@@ -212,27 +214,31 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
           savedBlocks.map((saved) => (
             <div
               key={saved.id}
-              draggable
-              onDragStart={(event) => writePayload(event, { kind: 'saved', savedId: saved.id })}
-              onClick={() => {
-                insertBlock(cloneBlock(saved.block));
-                closeSaved();
-              }}
-              className="mb-1.5 flex cursor-grab items-center justify-between rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary hover:bg-primary-soft active:cursor-grabbing"
+              className="mb-1.5 flex items-center justify-between rounded-lg border border-border bg-card hover:border-primary hover:bg-primary-soft"
             >
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-medium">{saved.name}</div>
-                <div className="text-[11px] text-muted-foreground capitalize">{saved.type}</div>
-              </div>
               <button
                 type="button"
-                aria-label={tt('blockRemoved')}
-                onClick={(event) => {
-                  event.stopPropagation();
+                draggable
+                onDragStart={(event) => writePayload(event, { kind: 'saved', savedId: saved.id })}
+                onClick={() => {
+                  insertBlock(cloneBlock(saved.block));
+                  closeSaved();
+                }}
+                className="min-w-0 flex-1 cursor-grab rounded-lg px-3 py-2.5 text-left active:cursor-grabbing"
+              >
+                <span className="block text-[13px] font-medium">{saved.name}</span>
+                <span className="block text-[11px] text-muted-foreground capitalize">
+                  {saved.type}
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label={`${tc('remove')} ${saved.name}`}
+                onClick={() => {
                   setSavedBlocks((prev) => prev.filter((item) => item.id !== saved.id));
                   toast(tt('blockRemoved'), <Trash2 size={16} />);
                 }}
-                className="shrink-0 rounded p-1 text-subtle-foreground hover:bg-destructive-soft hover:text-destructive"
+                className="mr-2 shrink-0 rounded p-1 text-subtle-foreground hover:bg-destructive-soft hover:text-destructive"
               >
                 <Trash2 size={14} />
               </button>
