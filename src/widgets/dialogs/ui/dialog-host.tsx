@@ -14,7 +14,7 @@ import {
   SpacerDialog,
   VideoDialog,
 } from './insert-dialogs';
-import { MergeTagDialog, PreviewDialog, SourceDialog } from './output-dialogs';
+import { MergeTagDialog, PreviewDialog } from './output-dialogs';
 
 /**
  * Renders whichever dialog the UI state asks for. Keeping dialogs here means
@@ -47,11 +47,9 @@ export function DialogHost({ onInsert, onApplyTemplate }: DialogHostProps) {
     case 'merge':
       return <MergeTagDialog onClose={closeDialog} />;
     case 'ai':
-      return <AiDialog onClose={closeDialog} />;
+      return <AiDialog onClose={closeDialog} initialTab={dialog.payload} />;
     case 'preview':
       return <PreviewDialog onClose={closeDialog} />;
-    case 'source':
-      return <SourceDialog onClose={closeDialog} />;
     case 'confirmClear':
       return (
         <ConfirmDialog

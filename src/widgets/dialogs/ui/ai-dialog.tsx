@@ -1,21 +1,23 @@
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, SpellCheck } from 'lucide-react';
 import {
+  collectTextBlocks,
   contextFromDocument,
   generateEmail,
   presetInstruction,
+  proofreadEmail,
   rewriteText,
   useAiProvider,
 } from '@features/ai';
 import type { RewritePreset } from '@features/ai';
-import { findBlock, useEditor, useEditorActions } from '@features/editor';
+import { findBlock, updateBlock, useEditor, useEditorActions } from '@features/editor';
 import { specsToBlocks } from '@features/templates';
 import { textToHtml } from '@shared/lib/html';
 import { useTranslations } from '@shared/lib/i18n';
 import { logger } from '@shared/lib/logger';
 import { Button, FieldHelp, FieldLabel, Input, Modal, Tabs, Textarea, useToast } from '@shared/ui';
 import { cn } from '@shared/lib/cn';
-import type { AiTab, SimpleDialogProps } from '../model/types';
+import type { AiDialogProps, AiTab } from '../model/types';
 
 const PRESETS: ReadonlyArray<RewritePreset> = [
   'improve',
@@ -26,7 +28,9 @@ const PRESETS: ReadonlyArray<RewritePreset> = [
   'fixGrammar',
 ];
 
-export function AiDialog({ onClose }: SimpleDialogProps) {
+const TABS: ReadonlyArray<AiTab> = ['generate', 'rewrite', 'proofread'];
+
+export function AiDialog({ onClose, initialTab }: AiDialogProps) {
   const t = useTranslations('ai');
   const tc = useTranslations('common');
   const provider = useAiProvider();
@@ -37,20 +41,22 @@ export function AiDialog({ onClose }: SimpleDialogProps) {
   const selected = ui.selectedId ? findBlock(state.document.blocks, ui.selectedId) : null;
   const richText = selected?.type === 'heading' || selected?.type === 'text' ? selected : null;
 
-  const [tab, setTab] = useState<AiTab>(richText ? 'rewrite' : 'generate');
+  const requested = TABS.find((value) => value === initialTab);
+  const [tab, setTab] = useState<AiTab>(requested ?? (richText ? 'rewrite' : 'generate'));
+  const textBlocks = collectTextBlocks(state.document.blocks);
   const [prompt, setPrompt] = useState('');
   const [custom, setCustom] = useState('');
   const [mode, setMode] = useState<'replace' | 'append'>('replace');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const run = async (task: () => Promise<void>) => {
+  const run = async (task: () => Promise<string | void>) => {
     if (!provider) return;
     setBusy(true);
     setError(null);
     try {
-      await task();
-      toast(t('applied'), <Sparkles size={16} />);
+      const message = await task();
+      toast(message ?? t('applied'), <Sparkles size={16} />);
       onClose();
     } catch (err) {
       console.error('ai request failed', err);
@@ -93,12 +99,25 @@ export function AiDialog({ onClose }: SimpleDialogProps) {
       dispatch({ type: 'blocks/update', id: richText.id, patch: { html: textToHtml(text) } });
     });
 
+  const doProofread = () =>
+    run(async () => {
+      const fixes = await proofreadEmail(provider!, textBlocks);
+      if (!fixes) throw new Error('unparseable');
+      if (!fixes.length) return t('proofreadClean');
+      const blocks = fixes.reduce(
+        (tree, fix) => updateBlock(tree, fix.id, { html: fix.html }),
+        state.document.blocks,
+      );
+      dispatch({ type: 'blocks/replaceAll', blocks });
+      return t('proofreadDone', { count: fixes.length });
+    });
+
   const footer = (
     <>
       <Button variant="secondary" onClick={onClose} disabled={busy}>
         {tc('cancel')}
       </Button>
-      {tab === 'generate' ? (
+      {tab === 'generate' && (
         <Button
           icon={<Sparkles size={16} />}
           onClick={doGenerate}
@@ -106,7 +125,17 @@ export function AiDialog({ onClose }: SimpleDialogProps) {
         >
           {busy ? t('generating') : t('generate')}
         </Button>
-      ) : (
+      )}
+      {tab === 'proofread' && (
+        <Button
+          icon={<SpellCheck size={16} />}
+          onClick={doProofread}
+          disabled={!provider || busy || !textBlocks.length}
+        >
+          {busy ? t('generating') : t('proofread')}
+        </Button>
+      )}
+      {tab === 'rewrite' && (
         <Button
           icon={<Sparkles size={16} />}
           onClick={() => doRewrite(custom.trim())}
@@ -120,7 +149,11 @@ export function AiDialog({ onClose }: SimpleDialogProps) {
 
   return (
     <Modal open onClose={onClose} title={t('title')} footer={footer}>
-      {!provider && <p className="mb-3 text-xs text-warning">{t('notConfigured')}</p>}
+      {!provider && (
+        <p role="alert" className="mb-3 text-xs text-warning">
+          {t('notConfigured')}
+        </p>
+      )}
       <Tabs<AiTab>
         variant="pill"
         className="mb-4"
@@ -129,8 +162,16 @@ export function AiDialog({ onClose }: SimpleDialogProps) {
         items={[
           { value: 'generate', label: t('generateTab') },
           { value: 'rewrite', label: t('rewriteTab') },
+          { value: 'proofread', label: t('proofreadTab') },
         ]}
       />
+      {tab === 'proofread' && (
+        <FieldHelp>
+          {textBlocks.length
+            ? t('proofreadHelp', { count: textBlocks.length })
+            : t('proofreadEmpty')}
+        </FieldHelp>
+      )}
       {tab === 'generate' && (
         <>
           <FieldLabel htmlFor="ai-prompt">{t('promptLabel')}</FieldLabel>
@@ -187,7 +228,11 @@ export function AiDialog({ onClose }: SimpleDialogProps) {
           />
         </>
       )}
-      {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-xs text-destructive">
+          {error}
+        </p>
+      )}
     </Modal>
   );
 }

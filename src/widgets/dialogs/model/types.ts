@@ -31,4 +31,8 @@ export interface DialogHostProps {
   onApplyTemplate: (templateId: string) => void;
 }
 
-export type AiTab = 'generate' | 'rewrite';
+export type AiTab = 'generate' | 'rewrite' | 'proofread';
+
+export interface AiDialogProps extends SimpleDialogProps {
+  initialTab?: string;
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { SYSTEM_TAG_KEYS, useEditor } from '@features/editor';
-import { renderEmailBody, renderEmailDocument } from '@features/export';
+import { renderEmailDocument } from '@features/export';
 import { insertMergeTagInto } from '@features/merge-tags';
 import { useTranslations } from '@shared/lib/i18n';
 import { captureRange, restoreRange } from '@shared/lib/selection';
@@ -30,47 +30,6 @@ export function PreviewDialog({ onClose }: SimpleDialogProps) {
         sandbox=""
         srcDoc={html}
         className="h-[600px] w-full rounded-lg border border-border bg-card"
-      />
-    </Modal>
-  );
-}
-
-export function SourceDialog({ onClose }: SimpleDialogProps) {
-  const t = useTranslations('dialogs');
-  const tc = useTranslations('common');
-  const { state } = useEditor();
-  const [copied, setCopied] = useState(false);
-  const html = renderEmailBody(state.document);
-  const copy = async () => {
-    try {
-      await navigator.clipboard?.writeText(html);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch (error) {
-      console.error('clipboard write failed', error);
-    }
-  };
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      title={t('viewSource')}
-      footer={
-        <>
-          <Button variant="secondary" onClick={copy}>
-            {copied ? tc('copied') : tc('copy')}
-          </Button>
-          <Button variant="secondary" onClick={onClose}>
-            {tc('close')}
-          </Button>
-        </>
-      }
-    >
-      <textarea
-        readOnly
-        aria-label={t('viewSource')}
-        className="h-80 w-full resize-none rounded-lg border border-border-strong bg-subtle p-3 font-mono text-xs outline-none"
-        value={html}
       />
     </Modal>
   );
