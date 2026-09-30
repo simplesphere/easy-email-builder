@@ -10,7 +10,10 @@ import {
   DEFAULT_BRAND_KIT,
 } from '@features/editor';
 import { mergeTagHtml } from '@shared/lib/html';
-import { renderBlocks, renderEmailDocument } from '../model/serialize';
+import { formatHtml } from '@shared/lib/code';
+import { renderEmailDocument } from '../model/document';
+import { importEmailHtml } from '../model/import';
+import { renderBlocks } from '../model/serialize';
 
 describe('renderBlocks', () => {
   it('renders heading with inline styles and strips merge chips', () => {
@@ -46,7 +49,9 @@ describe('renderBlocks', () => {
 
   it('wraps text in a div so multi-line content keeps its styles', () => {
     const text = createText(DEFAULT_BRAND_KIT, 'One<div>Two</div>');
-    expect(renderBlocks([text])).toMatch(/<div style="margin:0;[^"]*">One<div>Two<\/div><\/div>/);
+    expect(renderBlocks([text])).toMatch(
+      /<div style="margin:0;[^"]*" class="eb-text">One<div>Two<\/div><\/div>/,
+    );
   });
 
   it('inlines the text colour on rich text links', () => {
@@ -77,8 +82,9 @@ describe('renderBlocks', () => {
     container.columns[0]!.blocks.push(createText(DEFAULT_BRAND_KIT, 'Left'));
     const html = renderBlocks([container]);
     expect(html).toContain('<table');
-    expect(html).toContain('width:33%');
-    expect(html).toContain('width:67%');
+    expect(html).toContain('max-width:176px');
+    expect(html).toContain('<!--[if mso]><td width="176"');
+    expect(html).toContain('max-width:359px');
     expect(html).toContain('Left');
   });
 
@@ -110,6 +116,8 @@ describe('renderEmailDocument', () => {
     expect(html).toContain('Peek');
     expect(html).toContain('max-width:600px');
     expect(html).toContain('width="600"');
+    expect(html).toContain('role="article"');
+    expect(html).toContain('<!--[if mso]>');
     expect(html).toContain('&zwnj;');
   });
 
@@ -117,8 +125,8 @@ describe('renderEmailDocument', () => {
     const doc = createEmptyDocument({ blocks: [createContainer([50, 50])] });
     const html = renderEmailDocument(doc);
     expect(html).toContain('class="eb-col"');
-    expect(html).toContain('@media (max-width:600px)');
-    expect(html).toContain('.eb-col{display:block !important');
+    expect(html).toContain('@media only screen and (max-width:600px)');
+    expect(html).toContain('.eb-col{max-width:100% !important');
   });
 });
 
@@ -134,5 +142,94 @@ describe('composite blocks', () => {
     expect(html).toContain('<blockquote');
     expect(html).toContain('{{unsubscribeUrl}}');
     expect(html).toContain('{{viewInBrowserUrl}}');
+  });
+});
+
+describe('email client compatibility', () => {
+  it('lays every block out with presentation tables and no svg', async () => {
+    const { createSocial, createDivider } = await import('@features/editor');
+    const html = renderBlocks([
+      createButton(DEFAULT_BRAND_KIT, { text: 'Go', url: 'https://a.test' }),
+      createSocial(),
+      createDivider(),
+    ]);
+    expect(html).not.toContain('<svg');
+    expect(html).not.toMatch(/<div style="padding/);
+    expect(html).toContain('role="presentation"');
+    expect(html).toContain('bgcolor="#4f46e5"');
+    expect(html).toContain('mso-padding-alt');
+  });
+
+  it('gives images pixel widths for outlook', () => {
+    const html = renderBlocks([createImage({ src: 'https://i.test/a.png', alt: 'A', link: '' })]);
+    expect(html).toMatch(/width="\d+"/);
+    expect(html).toContain('height:auto');
+  });
+
+  it('sanitizes custom html blocks', () => {
+    const html = renderBlocks([
+      createHtml('<p onclick="x()">ok</p><script>bad()</script><iframe src="x"></iframe>'),
+    ]);
+    expect(html).toContain('<p>ok</p>');
+    expect(html).not.toMatch(/script|iframe|onclick/);
+  });
+});
+
+describe('importEmailHtml', () => {
+  const build = () => {
+    const container = createContainer([50, 50]);
+    container.columns[0]!.blocks.push(createText(DEFAULT_BRAND_KIT, 'Left'));
+    const doc = createEmptyDocument({
+      blocks: [
+        createHeading(DEFAULT_BRAND_KIT, 'Hello'),
+        createButton(DEFAULT_BRAND_KIT, { text: 'Go', url: 'https://a.test' }),
+        container,
+      ],
+    });
+    return { doc, source: formatHtml(renderEmailDocument(doc, { markers: true })) };
+  };
+
+  it('returns the same blocks for untouched source', () => {
+    const { doc, source } = build();
+    expect(importEmailHtml(source, source, doc.blocks)).toEqual(doc.blocks);
+  });
+
+  it('maps text, button and nested edits back onto their blocks', () => {
+    const { doc, source } = build();
+    const edited = source
+      .replace('>Hello<', '>Hi {{firstName}}<')
+      .replace('>Go<', '>Buy<')
+      .replace('https://a.test', 'https://b.test')
+      .replace('>Left<', '>Changed<');
+    const blocks = importEmailHtml(edited, source, doc.blocks)!;
+    expect(blocks).toHaveLength(3);
+    expect(blocks[0]).toMatchObject({ id: doc.blocks[0]!.id, type: 'heading' });
+    expect((blocks[0] as { html: string }).html).toContain('data-merge="firstName"');
+    expect(blocks[1]).toMatchObject({ type: 'button', text: 'Buy', url: 'https://b.test' });
+    const column = (blocks[2] as (typeof doc.blocks)[2] & { type: 'container' }).columns[0]!;
+    expect(column.blocks[0]).toMatchObject({ type: 'text', html: 'Changed' });
+  });
+
+  it('drops removed blocks and keeps new markup as sanitized html', () => {
+    const { doc, source } = build();
+    const marker = `<!--eb:block ${doc.blocks[1]!.id}-->`;
+    const start = source.indexOf(marker);
+    const end = source.indexOf('<!--/eb-->', start) + '<!--/eb-->'.length;
+    const edited = `${source.slice(0, start)}<p>New <img src="javascript:x" onerror="bad()"></p><script>bad()</script>${source.slice(end)}`;
+    const blocks = importEmailHtml(edited, source, doc.blocks)!;
+    expect(blocks.map((block) => block.type)).toEqual(['heading', 'html', 'container']);
+    const code = (blocks[1] as { code: string }).code;
+    expect(code).toContain('New');
+    expect(code).not.toMatch(/script|onerror|javascript/);
+  });
+
+  it('rejects script urls written into a button', () => {
+    const { doc, source } = build();
+    const blocks = importEmailHtml(
+      source.replace('https://a.test', 'javascript:alert(1)'),
+      source,
+      doc.blocks,
+    )!;
+    expect(blocks[1]).toMatchObject({ type: 'button', url: '#' });
   });
 });

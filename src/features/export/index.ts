@@ -1,2 +1,4 @@
-export { renderBlocks, renderEmailBody, renderEmailDocument } from './model/serialize';
-export { SOCIAL_ICON_SVG } from './model/social-icons';
+export { renderBlocks } from './model/serialize';
+export { renderEmailBody, renderEmailDocument } from './model/document';
+export { importEmailHtml } from './model/import';
+export { SOCIAL_GLYPHS, SOCIAL_NAMES } from './model/social-icons';
