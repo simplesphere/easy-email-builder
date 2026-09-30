@@ -1,11 +1,11 @@
 import type {
+  Align,
   Block,
   BlockBase,
   BoxSpacing,
   ButtonBlock,
   ContainerBlock,
   DividerBlock,
-  EmailDocument,
   FooterBlock,
   ImageBlock,
   ProductBlock,
@@ -16,14 +16,26 @@ import type {
   SpacerBlock,
   VideoBlock,
 } from '@features/editor';
-import { escapeHtml, safeUrl, sanitizeRichHtml, stripMergeTagChips } from '@shared/lib/html';
-import { SOCIAL_ICON_SVG } from './social-icons';
+import {
+  escapeHtml,
+  safeUrl,
+  sanitizeEmailHtml,
+  sanitizeRichHtml,
+  stripMergeTagChips,
+} from '@shared/lib/html';
+import { SOCIAL_GLYPHS, SOCIAL_NAMES } from './social-icons';
+import type { RenderContext } from './types';
+
+const TABLE_ATTRS = 'role="presentation" border="0" cellpadding="0" cellspacing="0"';
+const TABLE_STYLE = 'border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt';
+const SAFE_FONT = 'Arial, Helvetica, sans-serif';
+const DEFAULT_CONTENT_WIDTH = 552;
 
 /**
  * Escapes a style value so document data can never close the surrounding
  * attribute or open a new declaration block.
  */
-function css(value: string | number): string {
+export function css(value: string | number): string {
   return escapeHtml(String(value).replace(/[;{}\\]|expression\s*\(/gi, ''));
 }
 
@@ -35,37 +47,79 @@ function href(url: string): string {
   return escapeHtml(safeUrl(url));
 }
 
-const PREHEADER_FILLER = '&#847;&zwnj;&nbsp;'.repeat(60);
-
 function px(spacing: BoxSpacing): string {
   return `${css(spacing.top)}px ${css(spacing.right)}px ${css(spacing.bottom)}px ${css(spacing.left)}px`;
 }
 
-function wrapperStyle(block: BlockBase): string {
-  const parts = [`padding:${px(block.padding)}`, `margin:${px(block.margin)}`];
-  if (block.background.mode === 'color')
-    parts.push(`background-color:${css(block.background.color)}`);
-  if (block.background.mode === 'image' && block.background.image) {
-    parts.push(
-      `background-image:url("${cssUrl(block.background.image)}")`,
-      `background-size:${css(block.background.size)}`,
-      `background-position:${css(block.background.position)}`,
-      'background-repeat:no-repeat',
-    );
-  }
-  return parts.join(';');
+function hasSpacing(spacing: BoxSpacing): boolean {
+  return spacing.top + spacing.right + spacing.bottom + spacing.left > 0;
 }
 
-function wrapperAttrs(block: BlockBase): string {
+/**
+ * Full-width presentation table with a single row. Every layout primitive is
+ * a table so Outlook's Word engine lays it out like modern clients do.
+ */
+function row(cells: string, attrs = '', style = ''): string {
+  return `<table ${TABLE_ATTRS} width="100%"${attrs ? ` ${attrs}` : ''} style="${TABLE_STYLE}${style ? `;${style}` : ''}"><tr>${cells}</tr></table>`;
+}
+
+function alignedCell(align: Align | 'justify', inner: string): string {
+  const value = align === 'justify' ? 'left' : align;
+  return row(`<td align="${css(value)}" style="text-align:${css(value)}">${inner}</td>`);
+}
+
+function backgroundParts(block: BlockBase): { style: string; attrs: string } {
+  const { background } = block;
+  if (background.mode === 'color') {
+    return {
+      style: `background-color:${css(background.color)}`,
+      attrs: ` bgcolor="${css(background.color)}"`,
+    };
+  }
+  if (background.mode === 'image' && background.image) {
+    return {
+      style: [
+        `background-image:url("${cssUrl(background.image)}")`,
+        `background-size:${css(background.size)}`,
+        `background-position:${css(background.position)}`,
+        'background-repeat:no-repeat',
+      ].join(';'),
+      attrs: ` background="${escapeHtml(safeUrl(background.image))}"`,
+    };
+  }
+  return { style: '', attrs: '' };
+}
+
+function outerAttrs(block: BlockBase): string {
   const classes = [block.customClass, block.hideOnMobile ? 'hide-mobile' : '']
     .filter(Boolean)
     .join(' ');
-  const attrs = [`style="${wrapperStyle(block)}"`];
+  const attrs: string[] = [];
   if (classes) attrs.push(`class="${escapeHtml(classes)}"`);
   if (block.conditions.length) {
     attrs.push(`data-conditions="${escapeHtml(JSON.stringify(block.conditions))}"`);
   }
   return attrs.join(' ');
+}
+
+/**
+ * Wraps rendered block content in its padding (and optional margin) tables.
+ * The `eb-m` and `eb-p` cells let the code view read spacing back.
+ */
+function wrapBlock(block: BlockBase, inner: string, ctx: RenderContext): string {
+  const bg = backgroundParts(block);
+  const attrs = outerAttrs(block);
+  const cell = `<td class="eb-p" style="padding:${px(block.padding)}${bg.style ? `;${bg.style}` : ''}"${bg.attrs}>${inner}</td>`;
+  const html = hasSpacing(block.margin)
+    ? row(`<td class="eb-m" style="padding:${px(block.margin)}">${row(cell)}</td>`, attrs)
+    : row(cell, attrs);
+  return ctx.markers ? `<!--eb:block ${block.id}-->${html}<!--/eb-->` : html;
+}
+
+function innerWidth(block: BlockBase, width: number): number {
+  const horizontal =
+    block.margin.left + block.margin.right + block.padding.left + block.padding.right;
+  return Math.max(40, Math.floor(width - horizontal));
 }
 
 /**
@@ -80,88 +134,169 @@ function linkStyled(html: string, color: string): string {
 }
 
 function richText(block: RichTextBlock): string {
-  const tag = block.type === 'heading' ? 'h2' : 'div';
-  const style = `margin:0;text-align:${css(block.align)};font-size:${css(block.fontSize)}px;color:${css(block.color)};font-family:${css(block.fontFamily)};line-height:${block.type === 'heading' ? 1.3 : 1.6};font-weight:${block.type === 'heading' ? 700 : 400}`;
-  return `<${tag} style="${style}">${linkStyled(stripMergeTagChips(sanitizeRichHtml(block.html)), block.color)}</${tag}>`;
+  const heading = block.type === 'heading';
+  const tag = heading ? 'h2' : 'div';
+  const lineHeight = Math.round(block.fontSize * (heading ? 1.3 : 1.6));
+  const style = `margin:0;text-align:${css(block.align)};font-size:${css(block.fontSize)}px;color:${css(block.color)};font-family:${css(block.fontFamily)};line-height:${css(lineHeight)}px;mso-line-height-rule:exactly;font-weight:${heading ? 700 : 400}`;
+  const content = linkStyled(stripMergeTagChips(sanitizeRichHtml(block.html)), block.color);
+  return `<${tag} style="${style}" class="eb-text">${content}</${tag}>`;
+}
+
+/**
+ * Bulletproof button: the cell carries the colour and Outlook padding, the
+ * link carries the padding for every other client so the whole shape is
+ * clickable.
+ */
+function bulletproofButton(input: {
+  text: string;
+  url: string;
+  background: string;
+  color: string;
+  radius: number;
+  padding: string;
+  fontSize: number;
+  full?: boolean;
+  align?: Align;
+  className?: string;
+}): string {
+  const link = `<a${input.className ? ` class="${input.className}"` : ''} href="${href(input.url)}" style="display:${input.full ? 'block' : 'inline-block'};padding:${input.padding};font-family:${SAFE_FONT};font-size:${css(input.fontSize)}px;font-weight:600;line-height:20px;color:${css(input.color)};text-decoration:none;border-radius:${css(input.radius)}px;mso-padding-alt:0">${escapeHtml(input.text)}</a>`;
+  const placement = input.full ? ' width="100%"' : ` align="${css(input.align ?? 'left')}"`;
+  const margin = input.full ? '' : `;${blockMargin(input.align ?? 'left')}`;
+  return `<table ${TABLE_ATTRS}${placement} style="border-collapse:separate;mso-table-lspace:0pt;mso-table-rspace:0pt${margin}"><tr><td align="center" bgcolor="${css(input.background)}" style="border-radius:${css(input.radius)}px;background-color:${css(input.background)};mso-padding-alt:${input.padding}">${link}</td></tr></table>`;
 }
 
 function button(block: ButtonBlock): string {
-  const display =
-    block.width === 'full' ? 'display:block;width:100%;text-align:center' : 'display:inline-block';
-  const style = `${display};padding:14px 28px;border-radius:${css(block.radius)}px;font-weight:600;text-decoration:none;background:${css(block.backgroundColor)};color:${css(block.color)}`;
-  return `<div style="text-align:${css(block.align)}"><a href="${href(block.url)}" style="${style}">${escapeHtml(block.text)}</a></div>`;
+  const full = block.width === 'full';
+  const html = bulletproofButton({
+    text: block.text,
+    url: block.url,
+    background: block.backgroundColor,
+    color: block.color,
+    radius: block.radius,
+    padding: '14px 28px',
+    fontSize: 15,
+    full,
+    align: block.align,
+    className: 'eb-button',
+  });
+  return full ? html : alignedCell(block.align, html);
 }
 
-function image(block: ImageBlock): string {
+function blockMargin(align: Align): string {
+  if (align === 'center') return 'margin:0 auto';
+  if (align === 'right') return 'margin:0 0 0 auto';
+  return 'margin:0';
+}
+
+function image(block: ImageBlock, width: number): string {
   if (!block.src) return '';
-  const img = `<img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt)}" style="width:${css(block.width)}%;border-radius:${css(block.radius)}px;display:inline-block;max-width:100%" />`;
+  const pixels = Math.round((width * block.width) / 100);
+  const img = `<img class="eb-image" src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt)}" width="${pixels}" style="display:block;width:100%;max-width:${pixels}px;height:auto;border:0;outline:none;text-decoration:none;border-radius:${css(block.radius)}px;${blockMargin(block.align)}" />`;
   const inner = block.link ? `<a href="${href(block.link)}">${img}</a>` : img;
-  return `<div style="text-align:${css(block.align)}">${inner}</div>`;
+  return alignedCell(block.align, inner);
 }
 
-function video(block: VideoBlock): string {
-  return `<a href="${href(block.url)}" style="display:block;text-decoration:none;position:relative"><img src="${escapeHtml(block.thumbnail)}" alt="Video" style="width:100%;border-radius:8px;display:block" /></a>`;
+function video(block: VideoBlock, width: number): string {
+  const img = `<img class="eb-image" src="${escapeHtml(block.thumbnail)}" alt="Play video" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;border:0;border-radius:8px" />`;
+  return `<a href="${href(block.url)}" style="display:block;text-decoration:none">${img}</a>`;
 }
 
 function social(block: SocialBlock): string {
-  const links = block.links
+  const cells = block.links
     .map(
-      (link) =>
-        `<a href="${href(link.url)}" style="display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;border-radius:50%;background:${css(block.iconBackground)};color:${css(block.iconColor)};margin:0 6px;text-decoration:none">${SOCIAL_ICON_SVG[link.platform] ?? ''}</a>`,
+      (link, index) =>
+        `${index ? '<td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>' : ''}<td width="36" height="36" align="center" valign="middle" bgcolor="${css(block.iconBackground)}" style="width:36px;height:36px;border-radius:18px;background-color:${css(block.iconBackground)}"><a href="${href(link.url)}" title="${SOCIAL_NAMES[link.platform]}" style="display:block;font-family:${SAFE_FONT};font-size:13px;font-weight:700;line-height:36px;color:${css(block.iconColor)};text-decoration:none">${SOCIAL_GLYPHS[link.platform]}</a></td>`,
     )
     .join('');
-  return `<div style="text-align:center">${links}</div>`;
+  return `<table ${TABLE_ATTRS} align="center" style="${TABLE_STYLE};margin:0 auto"><tr>${cells}</tr></table>`;
 }
 
 function menu(block: MenuBlock): string {
-  const items = block.items
+  const cells = block.items
     .map(
       (item) =>
-        `<a href="${href(item.url)}" style="color:${css(block.color)};text-decoration:none;font-size:14px;font-weight:500;margin:0 12px">${escapeHtml(item.text)}</a>`,
+        `<td style="padding:8px 12px"><a href="${href(item.url)}" style="font-family:${SAFE_FONT};font-size:14px;font-weight:600;color:${css(block.color)};text-decoration:none">${escapeHtml(item.text)}</a></td>`,
     )
     .join('');
-  return `<div style="text-align:center;padding:8px 0">${items}</div>`;
+  return `<table ${TABLE_ATTRS} align="center" style="${TABLE_STYLE};margin:0 auto"><tr>${cells}</tr></table>`;
 }
 
 function divider(block: DividerBlock): string {
-  return `<hr style="border:none;border-top:${css(block.thickness)}px ${css(block.style)} ${css(block.color)};margin:8px 0" />`;
+  const line = row(
+    `<td height="1" style="border-top:${css(block.thickness)}px ${css(block.style)} ${css(block.color)};font-size:1px;line-height:1px;mso-line-height-rule:exactly">&nbsp;</td>`,
+  );
+  return row(`<td style="padding:8px 0">${line}</td>`);
 }
 
 function spacer(block: SpacerBlock): string {
-  return `<div style="height:${css(block.height)}px;line-height:${css(block.height)}px;font-size:1px">&nbsp;</div>`;
+  return row(
+    `<td height="${css(block.height)}" style="height:${css(block.height)}px;font-size:1px;line-height:${css(block.height)}px;mso-line-height-rule:exactly">&nbsp;</td>`,
+  );
 }
 
-function container(block: ContainerBlock): string {
+/**
+ * Hybrid columns: inline-block divs that sit side by side when there is room
+ * and stack on narrow screens without media queries, plus a ghost table that
+ * gives Outlook fixed column widths.
+ */
+function container(block: ContainerBlock, width: number, ctx: RenderContext): string {
+  const widths = block.columns.map((column) => Math.floor((width * column.width) / 100));
   const columns = block.columns
-    .map(
-      (column) =>
-        `<td class="eb-col" valign="top" style="width:${css(column.width)}%;padding:0 ${css(block.gap / 2)}px">${renderBlocks(column.blocks)}</td>`,
-    )
+    .map((column, index) => {
+      const columnWidth = widths[index]!;
+      const inner = renderBlocks(column.blocks, {
+        ...ctx,
+        width: Math.max(40, columnWidth - block.gap),
+      });
+      const content = `<div class="eb-col" style="display:inline-block;vertical-align:top;width:100%;max-width:${columnWidth}px;font-size:14px">${row(`<td style="padding:0 ${css(block.gap / 2)}px">${inner}</td>`)}</div>`;
+      const marked = ctx.markers ? `<!--eb:col ${column.id}-->${content}<!--/eb-->` : content;
+      return `<!--[if mso]><td width="${columnWidth}" valign="top" style="width:${columnWidth}px"><![endif]-->${marked}<!--[if mso]></td><![endif]-->`;
+    })
     .join('');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>${columns}</tr></table>`;
+  return `<div class="eb-cols" style="font-size:0;text-align:left"><!--[if mso]><table ${TABLE_ATTRS} width="${width}"><tr><![endif]-->${columns}<!--[if mso]></tr></table><![endif]--></div>`;
 }
 
-function product(block: ProductBlock): string {
+function product(block: ProductBlock, width: number): string {
+  const imageWidth = Math.floor(width * 0.4);
   const image = block.image
-    ? `<img src="${escapeHtml(block.image)}" alt="${escapeHtml(block.title)}" style="width:100%;border-radius:8px;display:block" />`
+    ? `<img src="${escapeHtml(block.image)}" alt="${escapeHtml(block.title)}" width="${imageWidth}" style="display:block;width:100%;max-width:${imageWidth}px;height:auto;border:0;border-radius:8px" />`
     : '';
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;color:${css(block.textColor)}"><tr><td valign="top" style="width:40%;padding-right:16px">${image}</td><td valign="top"><div style="font-size:18px;font-weight:700;margin-bottom:6px">${escapeHtml(block.title)}</div><div style="font-size:14px;line-height:1.6;margin-bottom:8px">${escapeHtml(block.description)}</div><div style="font-size:16px;font-weight:600;color:${css(block.accentColor)};margin-bottom:10px">${escapeHtml(block.price)}</div><a href="${href(block.url)}" style="display:inline-block;padding:8px 16px;border-radius:6px;background:${css(block.accentColor)};color:#ffffff;font-size:14px;font-weight:600;text-decoration:none">${escapeHtml(block.buttonText)}</a></td></tr></table>`;
+  const cta = bulletproofButton({
+    text: block.buttonText,
+    url: block.url,
+    background: block.accentColor,
+    color: '#ffffff',
+    radius: 6,
+    padding: '8px 16px',
+    fontSize: 14,
+  });
+  const text = `font-family:${SAFE_FONT};color:${css(block.textColor)}`;
+  return row(
+    `<td width="${imageWidth}" valign="top" style="width:${imageWidth}px;padding-right:16px">${image}</td><td valign="top" style="${text}"><h3 style="margin:0 0 6px;font-size:18px;line-height:24px;font-weight:700">${escapeHtml(block.title)}</h3><p style="margin:0 0 8px;font-size:14px;line-height:22px">${escapeHtml(block.description)}</p><p style="margin:0 0 12px;font-size:16px;line-height:22px;font-weight:600;color:${css(block.accentColor)}">${escapeHtml(block.price)}</p>${cta}</td>`,
+  );
 }
 
 function quote(block: QuoteBlock): string {
   const avatar = block.avatar
-    ? `<img src="${escapeHtml(block.avatar)}" alt="${escapeHtml(block.author)}" style="width:36px;height:36px;border-radius:50%;vertical-align:middle;margin-right:10px" />`
+    ? `<img src="${escapeHtml(block.avatar)}" alt="" width="36" height="36" style="width:36px;height:36px;border-radius:18px;vertical-align:middle;margin-right:10px;border:0" />`
     : '';
-  return `<blockquote style="margin:0;padding-left:16px;border-left:4px solid ${css(block.accentColor)};color:${css(block.textColor)}"><p style="margin:0 0 12px;font-size:16px;line-height:1.6;font-style:italic">${escapeHtml(block.text)}</p><div style="font-size:14px">${avatar}<span style="font-weight:600">${escapeHtml(block.author)}</span>${block.role ? `<span style="opacity:0.7">, ${escapeHtml(block.role)}</span>` : ''}</div></blockquote>`;
+  const role = block.role ? `<span style="opacity:0.7">, ${escapeHtml(block.role)}</span>` : '';
+  return row(
+    `<td style="border-left:4px solid ${css(block.accentColor)};padding:0 0 0 16px;font-family:${SAFE_FONT};color:${css(block.textColor)}"><blockquote style="margin:0"><p style="margin:0 0 12px;font-size:16px;line-height:26px;font-style:italic">${escapeHtml(block.text)}</p><p style="margin:0;font-size:14px;line-height:20px">${avatar}<strong>${escapeHtml(block.author)}</strong>${role}</p></blockquote></td>`,
+  );
 }
 
 function footer(block: FooterBlock): string {
   const link = (text: string, url: string) =>
     `<a href="${url}" style="color:${css(block.linkColor)};text-decoration:underline;margin:0 6px">${escapeHtml(text)}</a>`;
-  return `<div style="text-align:center;color:${css(block.color)};font-size:${css(block.fontSize)}px;line-height:1.6"><div style="font-weight:600">${escapeHtml(block.company)}</div><div>${escapeHtml(block.address)}</div>${block.note ? `<div style="margin-top:8px">${escapeHtml(block.note)}</div>` : ''}<div style="margin-top:8px">${link(block.unsubscribeText, '{{unsubscribeUrl}}')}${link(block.viewInBrowserText, '{{viewInBrowserUrl}}')}</div></div>`;
+  const line = (content: string, extra = '') =>
+    `<p style="margin:0;${extra}font-size:${css(block.fontSize)}px;line-height:${css(Math.round(block.fontSize * 1.6))}px">${content}</p>`;
+  return row(
+    `<td align="center" style="text-align:center;font-family:${SAFE_FONT};color:${css(block.color)}">${line(escapeHtml(block.company), 'font-weight:600;')}${line(escapeHtml(block.address))}${block.note ? line(escapeHtml(block.note), 'padding-top:8px;') : ''}${line(`${link(block.unsubscribeText, '{{unsubscribeUrl}}')}${link(block.viewInBrowserText, '{{viewInBrowserUrl}}')}`, 'padding-top:8px;')}</td>`,
+  );
 }
 
-function renderInner(block: Block): string {
+function renderInner(block: Block, width: number, ctx: RenderContext): string {
   switch (block.type) {
     case 'heading':
     case 'text':
@@ -169,9 +304,9 @@ function renderInner(block: Block): string {
     case 'button':
       return button(block);
     case 'image':
-      return image(block);
+      return image(block, width);
     case 'video':
-      return video(block);
+      return video(block, width);
     case 'social':
       return social(block);
     case 'menu':
@@ -181,11 +316,11 @@ function renderInner(block: Block): string {
     case 'spacer':
       return spacer(block);
     case 'html':
-      return block.code;
+      return sanitizeEmailHtml(block.code);
     case 'container':
-      return container(block);
+      return container(block, width, ctx);
     case 'product':
-      return product(block);
+      return product(block, width);
     case 'quote':
       return quote(block);
     case 'footer':
@@ -193,48 +328,17 @@ function renderInner(block: Block): string {
   }
 }
 
-/**
- * Renders a block list to inline-styled HTML suitable for email clients.
- */
-export function renderBlocks(blocks: Block[]): string {
-  return blocks
-    .map((block) => `<div ${wrapperAttrs(block)}>${renderInner(block)}</div>`)
-    .join('\n');
+function renderBlock(block: Block, ctx: RenderContext): string {
+  return wrapBlock(block, renderInner(block, innerWidth(block, ctx.width), ctx), ctx);
 }
 
 /**
- * Renders the email body fragment shown in preview and source views.
+ * Renders a block list to table-based, inline-styled HTML that holds up in
+ * Outlook, Gmail, Apple Mail and other clients.
  */
-export function renderEmailBody(document: EmailDocument): string {
-  return renderBlocks(document.blocks);
-}
-
-/**
- * Wraps the body in a complete HTML document for download.
- */
-export function renderEmailDocument(document: EmailDocument): string {
-  const { settings, brandKit } = document;
-  const title = escapeHtml(settings.subject || document.title || 'Email');
-  const preheader = settings.preheader
-    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${escapeHtml(settings.preheader)}${PREHEADER_FILLER}</div>`
-    : '';
-  const width = css(settings.width);
-  return [
-    '<!DOCTYPE html>',
-    '<html lang="en" xmlns="http://www.w3.org/1999/xhtml">',
-    '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no,address=no,email=no,date=no">',
-    `<title>${title}</title>`,
-    `<style>@media (max-width:${width}px){.hide-mobile{display:none !important}.eb-col{display:block !important;width:100% !important;padding:0 !important}.eb-shell{padding:12px !important}}</style>`,
-    '</head>',
-    `<body style="background:${css(settings.pageBg)};margin:0;padding:0;font-family:${css(brandKit.bodyFont)}">`,
-    preheader,
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:${css(settings.pageBg)}"><tr><td align="center" class="eb-shell" style="padding:24px">`,
-    `<table role="presentation" width="${width}" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:${width}px"><tr><td style="background:${css(settings.bgColor)};padding:24px;border-radius:12px;text-align:left">`,
-    renderEmailBody(document),
-    '</td></tr></table>',
-    '</td></tr></table>',
-    '</body>',
-    '</html>',
-  ].join('\n');
+export function renderBlocks(
+  blocks: Block[],
+  ctx: RenderContext = { width: DEFAULT_CONTENT_WIDTH, markers: false },
+): string {
+  return blocks.map((block) => renderBlock(block, ctx)).join('\n');
 }
