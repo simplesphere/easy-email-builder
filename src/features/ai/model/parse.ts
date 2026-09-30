@@ -1,5 +1,5 @@
 import type { TemplateBlockSpec } from '@features/templates';
-import type { AiGenerateResult } from './types';
+import type { AiGenerateResult, ProofreadItem } from './types';
 
 const ALIGNS = new Set(['left', 'center', 'right']);
 
@@ -94,6 +94,33 @@ export function parseGenerateResponse(raw: string): AiGenerateResult | null {
     : [];
   if (!blocks.length) return null;
   return { subject: str(obj.subject), preheader: str(obj.preheader), blocks };
+}
+
+/**
+ * Reads the proofreading reply: a JSON array of corrected items. Only ids that
+ * were sent are accepted, so the model cannot address other blocks.
+ */
+export function parseProofreadResponse(raw: string, allowedIds: ReadonlySet<string>) {
+  const start = raw.indexOf('[');
+  const end = raw.lastIndexOf(']');
+  if (start < 0 || end <= start) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw.slice(start, end + 1));
+  } catch (error) {
+    console.error('ai proofread response was not valid json', error);
+    return null;
+  }
+  if (!Array.isArray(parsed)) return null;
+  const items: ProofreadItem[] = [];
+  for (const entry of parsed) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { id, html } = entry as Record<string, unknown>;
+    if (typeof id === 'string' && typeof html === 'string' && allowedIds.has(id)) {
+      items.push({ id, html });
+    }
+  }
+  return items;
 }
 
 /**

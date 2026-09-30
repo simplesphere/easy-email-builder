@@ -37,4 +37,9 @@ export interface AiGenerateResult {
   blocks: TemplateBlockSpec[];
 }
 
+export interface ProofreadItem {
+  id: string;
+  html: string;
+}
+
 export type RewritePreset = 'improve' | 'shorten' | 'expand' | 'friendly' | 'formal' | 'fixGrammar';

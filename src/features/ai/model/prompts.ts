@@ -40,6 +40,10 @@ export function buildRewriteSystemPrompt(context: AiContext, blockType: string):
   return `You edit copy inside an email builder. The text you receive is a single ${blockType} block. Return ONLY the rewritten text as plain text. Keep any {{mergeTag}} tokens exactly as written. Do not add quotes, labels, markdown or explanations.\n${describeContext(context)}`;
 }
 
+export function buildProofreadSystemPrompt(): string {
+  return `You proofread the text blocks of an email. You receive a JSON array of { "id": string, "html": string }. Fix spelling, grammar and punctuation only. Do not change meaning, tone, wording choices that are already correct, HTML tags, attributes, links or {{mergeTag}} tokens. Return ONLY a JSON array with the same ids and the corrected "html", no prose and no code fences. Omit items that need no change.`;
+}
+
 export const REWRITE_INSTRUCTIONS: Record<RewritePreset, string> = {
   improve: 'Improve clarity and flow while keeping the meaning and approximate length.',
   shorten: 'Make it roughly half as long while keeping the key message.',
