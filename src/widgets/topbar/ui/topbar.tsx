@@ -86,11 +86,19 @@ export function Topbar(props: TopbarProps) {
         />
       </div>
       <div className="flex items-center gap-1">
-        <span className="mr-2 flex items-center gap-1 text-xs text-muted-foreground">
+        <span
+          role="status"
+          className={cn(
+            'mr-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
+            ui.saveStatus === 'saving'
+              ? 'border-border bg-muted text-muted-foreground'
+              : 'border-success/25 bg-success/10 text-success',
+          )}
+        >
           {ui.saveStatus === 'saving' ? (
             <Loader size={12} className="animate-spin" />
           ) : (
-            <Check size={12} />
+            <Check size={12} strokeWidth={2.5} />
           )}
           {ui.saveStatus === 'saving' ? t('saving') : t('saved')}
         </span>
