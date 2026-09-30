@@ -127,7 +127,7 @@
 @layer base {
   .eb-root {
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
     color: var(--color-foreground);
     background: var(--color-background);

@@ -29,7 +29,7 @@ export function SettingsPanel() {
             { value: 'layout', label: t('tabLayout') },
           ]}
         />
-        <h2 className="border-b border-border px-5 py-3 text-[13px] font-semibold">{t('title')}</h2>
+        <h2 className="border-b border-border px-5 py-3 text-sm font-semibold">{t('title')}</h2>
       </div>
       <div>
         {ui.settingsTab === 'email' && (

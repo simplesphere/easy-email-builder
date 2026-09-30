@@ -63,7 +63,7 @@ export function ContainerDialog({ dialog, onInsert, onClose }: InsertDialogProps
                 <div key={i} className="rounded bg-primary-muted" style={{ flex: col }} />
               ))}
             </div>
-            <span className="text-center text-[11px] font-medium text-secondary-foreground">
+            <span className="text-center text-xs font-medium text-secondary-foreground">
               {t(item.key)}
             </span>
           </button>
@@ -86,7 +86,7 @@ export function ContainerDialog({ dialog, onInsert, onClose }: InsertDialogProps
                     prev.map((c, i) => (i === index ? Number(event.target.value) : c)),
                   )
                 }
-                className="w-[50px] rounded border border-border-strong bg-card px-1.5 py-1 text-[13px] outline-none"
+                className="w-[50px] rounded border border-border-strong bg-card px-1.5 py-1 text-sm outline-none"
               />
               <span>%</span>
               {custom.length > 1 && (
@@ -104,7 +104,7 @@ export function ContainerDialog({ dialog, onInsert, onClose }: InsertDialogProps
         </div>
         <button
           type="button"
-          className="w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-[13px] text-muted-foreground hover:border-inverse hover:text-foreground"
+          className="w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-sm text-muted-foreground hover:border-inverse hover:text-foreground"
           onClick={() => {
             setPreset(null);
             setCustom((prev) => [...prev, 25]);

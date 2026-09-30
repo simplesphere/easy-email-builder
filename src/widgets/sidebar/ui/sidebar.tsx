@@ -54,14 +54,14 @@ function LibraryItem({
       >
         <Icon size={16} />
         {badge > 0 && (
-          <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+          <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">
             {badge}
           </span>
         )}
       </span>
       {!compact && (
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-medium text-foreground">{label}</span>
+          <span className="block text-sm font-medium text-foreground">{label}</span>
           <span className="block truncate text-xs text-muted-foreground">{hint}</span>
         </span>
       )}
@@ -150,7 +150,7 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
               : 'justify-center pb-1',
           )}
         >
-          {expanded && <span className="text-[13px] font-semibold">{t('library')}</span>}
+          {expanded && <span className="text-sm font-semibold">{t('library')}</span>}
           <IconButton
             size="sm"
             tooltipSide="right"
@@ -198,7 +198,7 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
           <>
             {tp('savedTitle')}
             {savedBlocks.length > 0 && (
-              <span className="text-[11px] font-normal text-muted-foreground">
+              <span className="text-xs font-normal text-muted-foreground">
                 {tp('savedCount', { count: savedBlocks.length })}
               </span>
             )}
@@ -206,7 +206,7 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
         }
       >
         {savedBlocks.length === 0 ? (
-          <div className="px-4 py-8 text-center text-[13px] text-subtle-foreground">
+          <div className="px-4 py-8 text-center text-sm text-subtle-foreground">
             <Bookmark size={28} className="mx-auto mb-2.5 opacity-40" />
             {tp('savedEmpty')}
           </div>
@@ -226,10 +226,8 @@ export function Sidebar({ onToolClick, onMergeTagClick, onAiClick }: SidebarProp
                 }}
                 className="min-w-0 flex-1 cursor-grab rounded-lg px-3 py-2.5 text-left active:cursor-grabbing"
               >
-                <span className="block text-[13px] font-medium">{saved.name}</span>
-                <span className="block text-[11px] text-muted-foreground capitalize">
-                  {saved.type}
-                </span>
+                <span className="block text-sm font-medium">{saved.name}</span>
+                <span className="block text-xs text-muted-foreground capitalize">{saved.type}</span>
               </button>
               <button
                 type="button"

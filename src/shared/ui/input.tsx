@@ -2,7 +2,7 @@ import { cn } from '@shared/lib/cn';
 import type { InputProps, SelectProps, TextareaProps } from './types';
 
 const fieldClasses =
-  'w-full rounded-lg border border-input bg-card px-3 py-2 text-[13px] text-foreground outline-none transition-colors placeholder:text-subtle-foreground hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/15';
+  'w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle-foreground hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/15';
 
 /**
  * Text input. A `suffix` (for example a unit like "px") renders inside the

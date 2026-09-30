@@ -23,7 +23,7 @@ function BoxInputs({ spacing, label, tone, onChange }: BoxInputsProps) {
           inputMode="numeric"
           aria-label={`${label} ${side}`}
           className={cn(
-            'absolute w-9 rounded-md border border-transparent bg-transparent py-0.5 text-center text-[11px] font-medium outline-none hover:border-border hover:bg-card focus:border-primary focus:bg-card',
+            'absolute w-9 rounded-md border border-transparent bg-transparent py-0.5 text-center text-xs font-medium outline-none hover:border-border hover:bg-card focus:border-primary focus:bg-card',
             tone === 'margin' ? 'text-muted-foreground' : 'text-foreground',
             sidePosition[side],
           )}
@@ -55,12 +55,12 @@ export function SpacingSection({ block, update }: SpacingSectionProps) {
   return (
     <Section title={t('spacing')}>
       <div className="relative rounded-lg border border-dashed border-border-strong px-11 py-8">
-        <span className="absolute top-1.5 left-2 text-[9px] font-semibold tracking-wider text-subtle-foreground uppercase">
+        <span className="absolute top-1.5 left-2 text-xs font-semibold tracking-wider text-subtle-foreground uppercase">
           {t('margin')}
         </span>
         <BoxInputs spacing={block.margin} label={t('margin')} tone="margin" onChange={setMargin} />
         <div className="relative rounded-md border-[1.5px] border-info bg-info-soft px-11 py-8">
-          <span className="absolute top-1.5 left-2 text-[9px] font-semibold tracking-wider text-info uppercase">
+          <span className="absolute top-1.5 left-2 text-xs font-semibold tracking-wider text-info uppercase">
             {t('padding')}
           </span>
           <BoxInputs

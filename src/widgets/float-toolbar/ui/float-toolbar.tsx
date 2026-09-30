@@ -113,7 +113,7 @@ export function FloatToolbar({
         <>
           <select
             aria-label={t('normal')}
-            className="cursor-pointer rounded-md bg-transparent px-2 py-1 text-[13px] text-secondary-foreground outline-none hover:bg-muted"
+            className="cursor-pointer rounded-md bg-transparent px-2 py-1 text-sm text-secondary-foreground outline-none hover:bg-muted"
             defaultValue="p"
             onChange={(event) => exec('formatBlock', event.target.value)}
           >

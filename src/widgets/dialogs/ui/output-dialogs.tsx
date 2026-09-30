@@ -61,7 +61,7 @@ export function MergeTagDialog({ onClose }: SimpleDialogProps) {
 
   const renderGroup = (label: string, items: Array<{ key: string; label: string }>) => (
     <>
-      <div className="mx-1 mt-3 mb-2 text-[11px] font-semibold tracking-wider text-subtle-foreground uppercase first:mt-0">
+      <div className="mx-1 mt-3 mb-2 text-xs font-semibold tracking-wider text-subtle-foreground uppercase first:mt-0">
         {label}
       </div>
       {items.map((item) => (

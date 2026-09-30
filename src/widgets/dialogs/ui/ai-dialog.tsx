@@ -212,7 +212,7 @@ export function AiDialog({ onClose, initialTab }: AiDialogProps) {
                 type="button"
                 disabled={!provider || busy || !richText}
                 onClick={() => doRewrite(presetInstruction(preset))}
-                className="rounded-lg border border-border px-3 py-2 text-left text-[13px] text-secondary-foreground transition-colors hover:border-primary hover:bg-primary-soft disabled:opacity-40"
+                className="rounded-lg border border-border px-3 py-2 text-left text-sm text-secondary-foreground transition-colors hover:border-primary hover:bg-primary-soft disabled:opacity-40"
               >
                 {t(preset)}
               </button>

@@ -30,7 +30,7 @@ const PLATFORMS: ReadonlyArray<SocialPlatform> = [
 ];
 
 const addButtonClass =
-  'w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:border-inverse hover:text-foreground';
+  'w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-inverse hover:text-foreground';
 
 const removeButtonClass =
   'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-subtle-foreground hover:bg-destructive-soft hover:text-destructive';
@@ -238,9 +238,7 @@ function ContainerContent({ block }: { block: ContainerBlock }) {
   return (
     <Section>
       <Field label={t('columns')}>
-        <div className="text-right text-[13px] text-secondary-foreground">
-          {block.columns.length}
-        </div>
+        <div className="text-right text-sm text-secondary-foreground">{block.columns.length}</div>
       </Field>
       <FieldHelp>{t('columnsHelp')}</FieldHelp>
     </Section>

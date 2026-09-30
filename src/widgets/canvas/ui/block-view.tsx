@@ -86,12 +86,12 @@ export function BlockView({ block }: BlockViewProps) {
         <GripVertical size={12} />
       </span>
       {block.conditions.length > 0 && (
-        <span className="absolute -top-2.5 left-2 z-[5] flex items-center gap-1 rounded bg-warning px-1.5 py-0.5 text-[10px] font-semibold text-warning-foreground">
+        <span className="absolute -top-2.5 left-2 z-[5] flex items-center gap-1 rounded bg-warning px-1.5 py-0.5 text-xs font-semibold text-warning-foreground">
           <Filter size={10} /> {t('conditional')}
         </span>
       )}
       {block.hideOnMobile && selected && (
-        <span className="absolute -top-2.5 left-[60px] z-[5] rounded bg-secondary-foreground px-1.5 py-0.5 text-[10px] font-semibold text-inverse-foreground">
+        <span className="absolute -top-2.5 left-[60px] z-[5] rounded bg-secondary-foreground px-1.5 py-0.5 text-xs font-semibold text-inverse-foreground">
           {t('hiddenOnMobile')}
         </span>
       )}

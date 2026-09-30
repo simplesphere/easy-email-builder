@@ -90,7 +90,7 @@ export function AdvancedPane({ block, update }: PaneProps) {
         ))}
         <button
           type="button"
-          className="mt-2 w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-[13px] text-muted-foreground hover:border-inverse hover:text-foreground"
+          className="mt-2 w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-sm text-muted-foreground hover:border-inverse hover:text-foreground"
           onClick={() =>
             update({
               conditions: [

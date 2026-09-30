@@ -85,7 +85,7 @@ export function Topbar(props: TopbarProps) {
         </div>
         <input
           aria-label={t('titlePlaceholder')}
-          className="w-full max-w-[240px] min-w-0 rounded-md bg-transparent px-2 py-1 text-[15px] font-semibold outline-none hover:bg-muted focus:bg-muted focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full max-w-[240px] min-w-0 rounded-md bg-transparent px-2 py-1 text-base font-semibold outline-none hover:bg-muted focus:bg-muted focus-visible:ring-2 focus-visible:ring-primary"
           value={state.document.title}
           placeholder={t('untitled')}
           onChange={(event) => dispatch({ type: 'document/title', title: event.target.value })}
@@ -240,8 +240,8 @@ export function Topbar(props: TopbarProps) {
             }}
             className="mb-1.5 block w-full rounded-[10px] border border-border bg-card p-3 text-left transition-colors hover:border-primary hover:bg-primary-soft"
           >
-            <div className="mb-0.5 text-[13px] font-semibold">{ttpl(template.titleKey)}</div>
-            <div className="text-[11px] text-muted-foreground">{ttpl(template.descKey)}</div>
+            <div className="mb-0.5 text-sm font-semibold">{ttpl(template.titleKey)}</div>
+            <div className="text-xs text-muted-foreground">{ttpl(template.descKey)}</div>
           </button>
         ))}
       </Popover>

@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={item.id}
             role="status"
             className={cn(
-              'pointer-events-auto flex items-center gap-2.5 rounded-[10px] bg-inverse px-4 py-2.5 text-[13px] font-medium text-inverse-foreground shadow-menu',
+              'pointer-events-auto flex items-center gap-2.5 rounded-[10px] bg-inverse px-4 py-2.5 text-sm font-medium text-inverse-foreground shadow-menu',
               item.leaving ? 'animate-toast-out' : 'animate-toast-in',
             )}
           >

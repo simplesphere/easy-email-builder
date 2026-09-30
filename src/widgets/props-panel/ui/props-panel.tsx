@@ -37,7 +37,7 @@ export function PropsPanel() {
       <div className="sticky top-0 z-[1] rounded-t-panel bg-card">
         <Tabs<PropsTab> className="px-3" value={ui.propsTab} items={items} onChange={setPropsTab} />
         <div className="flex items-center justify-between border-b border-border px-5 py-2.5">
-          <h2 className="text-[13px] font-semibold">{tb(block.type)}</h2>
+          <h2 className="text-sm font-semibold">{tb(block.type)}</h2>
           <IconButton size="sm" label={t('title')} onClick={() => select(null)}>
             <X size={16} />
           </IconButton>

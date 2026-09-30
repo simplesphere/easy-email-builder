@@ -83,7 +83,7 @@ export function EmailPane({ settings, updateSettings }: SettingsPaneProps) {
         ))}
         <button
           type="button"
-          className="w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-[13px] text-muted-foreground hover:border-inverse hover:text-foreground"
+          className="w-full rounded-[10px] border border-dashed border-border-strong px-3 py-2 text-sm text-muted-foreground hover:border-inverse hover:text-foreground"
           onClick={() =>
             updateSettings({ customFields: [...settings.customFields, { key: '', label: '' }] })
           }

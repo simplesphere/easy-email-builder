@@ -44,7 +44,7 @@ export function Popover({ open, onClose, anchorRef, side, title, children }: Pop
       style={style}
       className="fixed z-[100] max-h-[400px] w-[280px] overflow-y-auto rounded-xl border border-border bg-popover text-popover-foreground shadow-menu"
     >
-      <div className="sticky top-0 flex items-center justify-between border-b border-muted bg-popover px-4 py-3 text-[13px] font-semibold">
+      <div className="sticky top-0 flex items-center justify-between border-b border-muted bg-popover px-4 py-3 text-sm font-semibold">
         {title}
       </div>
       <div className="p-2">{children}</div>

@@ -12,7 +12,7 @@ export function Field({ label, help, children, stacked = false, htmlFor }: Field
       )}
     >
       {label && (
-        <label htmlFor={htmlFor} className="shrink-0 text-[13px] text-muted-foreground">
+        <label htmlFor={htmlFor} className="shrink-0 text-sm text-muted-foreground">
           {label}
         </label>
       )}
@@ -32,7 +32,7 @@ export function Section({ title, children, defaultOpen = true }: SectionProps) {
   return (
     <section className="border-b border-border px-5 py-4 last:border-b-0">
       {title && (
-        <h3 className={cn('text-[13px] font-semibold text-foreground', open && 'mb-3.5')}>
+        <h3 className={cn('text-sm font-semibold text-foreground', open && 'mb-3.5')}>
           <button
             type="button"
             aria-expanded={open}
@@ -53,7 +53,7 @@ export function FieldLabel({ children, htmlFor }: { children: string; htmlFor?: 
   return (
     <label
       htmlFor={htmlFor}
-      className="mt-3 mb-1.5 block text-[13px] font-medium text-secondary-foreground first:mt-0"
+      className="mt-3 mb-1.5 block text-sm font-medium text-secondary-foreground first:mt-0"
     >
       {children}
     </label>

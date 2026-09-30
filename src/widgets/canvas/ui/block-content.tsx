@@ -45,7 +45,7 @@ function ImageContent({ block }: TypedBlockProps<ImageBlock>) {
   const t = useTranslations('canvas');
   if (!block.src) {
     return (
-      <div className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-lg bg-muted text-[13px] text-subtle-foreground">
+      <div className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-lg bg-muted text-sm text-subtle-foreground">
         <ImageIcon size={24} />
         {t('imagePlaceholder')}
       </div>
@@ -125,7 +125,7 @@ function SpacerContent({ block }: TypedBlockProps<SpacerBlock>) {
   const t = useTranslations('canvas');
   return (
     <div
-      className="eb-spacer-stripes flex items-center justify-center rounded text-[11px] text-subtle-foreground"
+      className="eb-spacer-stripes flex items-center justify-center rounded text-xs text-subtle-foreground"
       style={{ height: block.height }}
     >
       {t('spacerLabel', { height: block.height })}

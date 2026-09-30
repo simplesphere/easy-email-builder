@@ -39,7 +39,7 @@ export function Tabs<T extends string>({
           aria-selected={item.value === value}
           onClick={() => onChange(item.value)}
           className={cn(
-            '-mb-px flex-1 border-b-2 border-transparent py-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground',
+            '-mb-px flex-1 border-b-2 border-transparent py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
             item.value === value && 'border-primary text-foreground',
           )}
         >

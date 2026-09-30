@@ -30,7 +30,7 @@ function LayerRow({ block, depth, collapsed, onToggle }: LayerRowProps) {
     <li>
       <div
         className={cn(
-          'group flex items-center rounded-md text-[13px] text-secondary-foreground hover:bg-muted',
+          'group flex items-center rounded-md text-sm text-secondary-foreground hover:bg-muted',
           ui.selectedId === block.id && 'bg-primary-soft text-foreground hover:bg-primary-soft',
         )}
         style={{ paddingLeft: depth * INDENT }}
