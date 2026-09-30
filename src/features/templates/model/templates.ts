@@ -10,10 +10,12 @@ import {
   splitFeature,
   summaryRows,
 } from './sections';
+import { SHOWCASE_TEMPLATE } from './showcase';
 import { specsToBlocks } from './spec';
 import type { EmailTemplate } from './types';
 
 export const TEMPLATES: ReadonlyArray<EmailTemplate> = [
+  SHOWCASE_TEMPLATE,
   {
     id: 'welcome',
     titleKey: 'welcomeTitle',

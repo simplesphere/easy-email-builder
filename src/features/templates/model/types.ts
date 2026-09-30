@@ -20,6 +20,8 @@ export type TemplateBlockSpec =
     }
   | { type: 'divider' }
   | { type: 'image'; src: string; alt: string; link?: string; width?: number; radius?: number }
+  | { type: 'video'; url: string; thumbnail: string }
+  | { type: 'html'; code: string }
   | { type: 'social' }
   | { type: 'menu'; items: string[] }
   | {

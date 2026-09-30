@@ -4,6 +4,7 @@ import {
   createDivider,
   createFooter,
   createHeading,
+  createHtml,
   createImage,
   createMenu,
   createProduct,
@@ -11,6 +12,7 @@ import {
   createSocial,
   createSpacer,
   createText,
+  createVideo,
 } from '@features/editor';
 import type { Block, BrandKit, ContainerBlock, RichTextBlock } from '@features/editor';
 import { textToHtml } from '@shared/lib/html';
@@ -79,6 +81,10 @@ export function specToBlock(spec: TemplateBlockSpec, brand: BrandKit): Block {
         ...(spec.width ? { width: spec.width } : {}),
         ...(spec.radius !== undefined ? { radius: spec.radius } : {}),
       };
+    case 'video':
+      return createVideo({ url: spec.url, thumbnail: spec.thumbnail });
+    case 'html':
+      return createHtml(spec.code);
     case 'social':
       return createSocial();
     case 'menu':
