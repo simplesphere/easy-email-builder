@@ -32,18 +32,17 @@ export function Section({ title, children, defaultOpen = true }: SectionProps) {
   return (
     <section className="border-b border-border px-5 py-4 last:border-b-0">
       {title && (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className={cn(
-            'flex w-full items-center justify-between text-left text-[13px] font-semibold text-foreground',
-            open && 'mb-3.5',
-          )}
-        >
-          <h3 className="text-[13px] font-semibold">{title}</h3>
-          <Icon size={14} className="text-muted-foreground" />
-        </button>
+        <h3 className={cn('text-[13px] font-semibold text-foreground', open && 'mb-3.5')}>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className="flex w-full items-center justify-between rounded text-left font-semibold"
+          >
+            {title}
+            <Icon size={14} aria-hidden className="text-muted-foreground" />
+          </button>
+        </h3>
       )}
       {(open || !title) && children}
     </section>

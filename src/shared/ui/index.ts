@@ -6,6 +6,7 @@ export { Segmented } from './segmented';
 export { Tabs } from './tabs';
 export { Modal } from './modal';
 export { Popover } from './popover';
+export { TooltipLayer } from './tooltip-layer';
 export { ToastProvider, useToast } from './toast';
 export { Field, FieldHelp, FieldLabel, Section } from './field';
 export type * from './types';

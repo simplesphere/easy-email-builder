@@ -23,8 +23,17 @@ export function Popover({ open, onClose, anchorRef, side, title, children }: Pop
       if (ref.current?.contains(target) || anchorRef.current?.contains(target)) return;
       onClose();
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      onClose();
+      anchorRef.current?.focus();
+    };
     document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose, anchorRef]);
 
   if (!open) return null;

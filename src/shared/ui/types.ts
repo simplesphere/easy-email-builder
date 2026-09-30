@@ -119,3 +119,10 @@ export interface SectionProps {
   children: ReactNode;
   defaultOpen?: boolean;
 }
+
+export interface TooltipState {
+  text: string;
+  left: number;
+  top: number;
+  side: 'bottom' | 'right';
+}
