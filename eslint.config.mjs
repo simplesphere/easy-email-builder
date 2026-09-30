@@ -3,6 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import prettier from 'eslint-config-prettier';
 
 const layerRestrictions = [
@@ -46,9 +47,12 @@ export default tseslint.config(
     plugins: {
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
+      'jsx-a11y': jsxA11y,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      ...jsxA11y.flatConfigs.recommended.rules,
+      'jsx-a11y/no-autofocus': 'off',
       'react-refresh/only-export-components': 'off',
       'no-console': ['error', { allow: ['error'] }],
       'no-inline-comments': 'error',
@@ -89,6 +93,13 @@ export default tseslint.config(
   {
     files: ['scripts/**/*.{js,mjs,ts}'],
     rules: { 'no-console': ['error', { allow: ['info', 'warn', 'error'] }] },
+  },
+  {
+    files: ['src/widgets/canvas/ui/block-view.tsx'],
+    rules: {
+      'jsx-a11y/no-noninteractive-tabindex': 'off',
+      'jsx-a11y/no-noninteractive-element-interactions': 'off',
+    },
   },
   prettier,
 );
