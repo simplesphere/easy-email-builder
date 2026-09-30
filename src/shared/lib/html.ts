@@ -1,3 +1,5 @@
+import type { SanitizePolicy } from './types';
+
 /**
  * Escapes text for safe insertion into an HTML attribute or text node.
  */
@@ -72,7 +74,7 @@ export function normalizeLinkUrl(url: string): string {
   return `https://${trimmed}`;
 }
 
-const ALLOWED_TAGS = new Set([
+const RICH_TAGS = new Set([
   'A',
   'B',
   'BR',
@@ -95,12 +97,34 @@ const ALLOWED_TAGS = new Set([
   'U',
   'UL',
 ]);
+const EMAIL_TAGS = new Set([
+  ...RICH_TAGS,
+  'BLOCKQUOTE',
+  'CENTER',
+  'H4',
+  'H5',
+  'H6',
+  'HR',
+  'IMG',
+  'SMALL',
+  'TABLE',
+  'TBODY',
+  'TD',
+  'TFOOT',
+  'TH',
+  'THEAD',
+  'TR',
+]);
 const DROPPED_TAGS = new Set([
   'SCRIPT',
   'STYLE',
   'IFRAME',
+  'FRAME',
+  'FRAMESET',
   'OBJECT',
   'EMBED',
+  'APPLET',
+  'BASE',
   'TEMPLATE',
   'NOSCRIPT',
   'SVG',
@@ -113,39 +137,80 @@ const DROPPED_TAGS = new Set([
   'SELECT',
   'BUTTON',
 ]);
-const UNSAFE_STYLE = /url\s*\(|expression\s*\(|javascript:|@import|behavior\s*:/i;
+const EMAIL_ATTRS = new Set([
+  'align',
+  'alt',
+  'bgcolor',
+  'border',
+  'cellpadding',
+  'cellspacing',
+  'colspan',
+  'dir',
+  'height',
+  'lang',
+  'role',
+  'rowspan',
+  'title',
+  'valign',
+  'width',
+]);
+const UNSAFE_STYLE = /url\s*\(|expression\s*\(|javascript:|@import|behavior\s*:|-moz-binding/i;
+const SAFE_IMAGE_SRC = /^(https?:|cid:|\{\{)/i;
 
-function keepAttribute(el: Element, name: string, value: string): boolean {
-  switch (name) {
-    case 'href':
-      return el.tagName === 'A';
-    case 'target':
-    case 'rel':
-      return el.tagName === 'A';
-    case 'color':
-      return el.tagName === 'FONT';
-    case 'style':
-      return !UNSAFE_STYLE.test(value);
-    case 'class':
-      return value === 'eb-merge-tag';
-    case 'contenteditable':
-      return value === 'false';
-    case 'data-merge':
-      return /^\w+$/.test(value);
-    default:
-      return false;
-  }
-}
+const richPolicy: SanitizePolicy = {
+  tags: RICH_TAGS,
+  keep: (el, name, value) => {
+    switch (name) {
+      case 'href':
+      case 'target':
+      case 'rel':
+        return el.tagName === 'A';
+      case 'color':
+        return el.tagName === 'FONT';
+      case 'style':
+        return !UNSAFE_STYLE.test(value);
+      case 'class':
+        return value === 'eb-merge-tag';
+      case 'contenteditable':
+        return value === 'false';
+      case 'data-merge':
+        return /^\w+$/.test(value);
+      default:
+        return false;
+    }
+  },
+};
 
-function cleanElement(el: Element): void {
+const emailPolicy: SanitizePolicy = {
+  tags: EMAIL_TAGS,
+  keep: (el, name, value) => {
+    if (EMAIL_ATTRS.has(name) || name.startsWith('aria-')) return true;
+    switch (name) {
+      case 'href':
+      case 'target':
+      case 'rel':
+        return el.tagName === 'A';
+      case 'src':
+        return el.tagName === 'IMG' && SAFE_IMAGE_SRC.test(value.trim());
+      case 'style':
+        return !UNSAFE_STYLE.test(value);
+      case 'class':
+        return /^[\w\s-]*$/.test(value);
+      default:
+        return false;
+    }
+  },
+};
+
+function cleanElement(el: Element, policy: SanitizePolicy): void {
   for (const attr of Array.from(el.attributes)) {
-    if (!keepAttribute(el, attr.name, attr.value)) el.removeAttribute(attr.name);
+    if (!policy.keep(el, attr.name.toLowerCase(), attr.value)) el.removeAttribute(attr.name);
   }
   const href = el.getAttribute('href');
   if (href !== null) el.setAttribute('href', safeUrl(href));
 }
 
-function cleanTree(parent: Node): void {
+function cleanTree(parent: Node, policy: SanitizePolicy): void {
   for (const node of Array.from(parent.childNodes)) {
     if (node.nodeType === Node.COMMENT_NODE) {
       node.remove();
@@ -157,10 +222,22 @@ function cleanTree(parent: Node): void {
       el.remove();
       continue;
     }
-    cleanTree(el);
-    if (ALLOWED_TAGS.has(el.tagName)) cleanElement(el);
+    cleanTree(el, policy);
+    if (policy.tags.has(el.tagName)) cleanElement(el, policy);
     else el.replaceWith(...Array.from(el.childNodes));
   }
+}
+
+function sanitizeWith(html: string, policy: SanitizePolicy): string {
+  if (typeof DOMParser === 'undefined') {
+    return html
+      .replace(/<(script|style|iframe|object|embed|svg)[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/javascript:/gi, '');
+  }
+  const body = new DOMParser().parseFromString(html, 'text/html').body;
+  cleanTree(body, policy);
+  return body.innerHTML;
 }
 
 /**
@@ -170,13 +247,39 @@ function cleanTree(parent: Node): void {
  * a conservative regex pass strips scripts, handlers and unsafe URLs.
  */
 export function sanitizeRichHtml(html: string): string {
-  if (typeof DOMParser === 'undefined') {
-    return html
-      .replace(/<(script|style|iframe|object|embed|svg)[\s\S]*?<\/\1\s*>/gi, '')
-      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-      .replace(/javascript:/gi, '');
-  }
+  return sanitizeWith(html, richPolicy);
+}
+
+/**
+ * Sanitizes author-supplied email markup (HTML blocks, code view edits). Keeps
+ * the table layout vocabulary email clients understand, drops scripts, frames,
+ * forms, event handlers, comments and script-capable URLs.
+ */
+export function sanitizeEmailHtml(html: string): string {
+  return sanitizeWith(html, emailPolicy);
+}
+
+/**
+ * Converts literal `{{tag}}` tokens in text nodes into editor merge-tag chips,
+ * leaving tokens inside attributes (such as hrefs) untouched.
+ */
+export function chipMergeTags(html: string): string {
+  if (typeof DOMParser === 'undefined') return html;
   const body = new DOMParser().parseFromString(html, 'text/html').body;
-  cleanTree(body);
+  const walker = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  const targets: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (/\{\{\w+\}\}/.test(node.data) && !node.parentElement?.closest('.eb-merge-tag')) {
+      targets.push(node);
+    }
+  }
+  for (const node of targets) {
+    const holder = body.ownerDocument.createElement('span');
+    holder.innerHTML = escapeHtml(node.data).replace(/\{\{(\w+)\}\}/g, (_m, key: string) =>
+      mergeTagHtml(key),
+    );
+    node.replaceWith(...Array.from(holder.childNodes));
+  }
   return body.innerHTML;
 }

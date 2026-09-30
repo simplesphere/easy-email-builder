@@ -3,7 +3,9 @@ import {
   htmlToText,
   mergeTagHtml,
   normalizeLinkUrl,
+  chipMergeTags,
   safeUrl,
+  sanitizeEmailHtml,
   sanitizeRichHtml,
   stripMergeTagChips,
   textToHtml,
@@ -80,5 +82,33 @@ describe('sanitizeRichHtml', () => {
 
   it('removes styles that load resources', () => {
     expect(sanitizeRichHtml('<span style="background:url(x)">a</span>')).toBe('<span>a</span>');
+  });
+});
+
+describe('sanitizeEmailHtml', () => {
+  it('keeps table layout, images and inline styles', () => {
+    const html =
+      '<table role="presentation" width="100%"><tbody><tr><td align="center" style="padding:8px"><img src="https://i.test/a.png" alt="A" width="40"></td></tr></tbody></table>';
+    expect(sanitizeEmailHtml(html)).toBe(html);
+  });
+
+  it('drops active content, handlers and comments', () => {
+    const out = sanitizeEmailHtml(
+      '<p onclick="x()">a</p><script>x()</script><iframe src="x"></iframe><form><input></form><!--c--><a href="javascript:x()">l</a><img src="data:text/html,x"><base href="//evil">',
+    );
+    expect(out).toBe('<p>a</p><a href="#">l</a><img>');
+  });
+
+  it('removes styles that load resources', () => {
+    expect(sanitizeEmailHtml('<td style="background:url(x)">a</td>')).not.toContain('url(');
+  });
+});
+
+describe('chipMergeTags', () => {
+  it('wraps tokens in text but not in attributes', () => {
+    const out = chipMergeTags('<a href="{{unsubscribeUrl}}">Hi {{firstName}}</a>');
+    expect(out).toContain('href="{{unsubscribeUrl}}"');
+    expect(out).toContain('data-merge="firstName"');
+    expect(chipMergeTags(out)).toBe(out);
   });
 });
