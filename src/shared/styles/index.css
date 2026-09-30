@@ -14,17 +14,17 @@
   --color-card-foreground: #18181b;
   --color-popover: #ffffff;
   --color-popover-foreground: #18181b;
-  --color-primary: #f25a1d;
-  --color-primary-hover: #dc4b10;
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
   --color-primary-foreground: #ffffff;
   --color-primary-soft: #fff1ea;
   --color-primary-muted: #fdc9b2;
   --color-secondary: #f4f4f5;
   --color-secondary-foreground: #3f3f46;
   --color-muted: #f4f4f5;
-  --color-muted-foreground: #71717a;
+  --color-muted-foreground: #52525b;
   --color-subtle: #fafafa;
-  --color-subtle-foreground: #a1a1aa;
+  --color-subtle-foreground: #6b6b74;
   --color-accent: #f4f4f5;
   --color-accent-foreground: #18181b;
   --color-info: #2563eb;
@@ -34,15 +34,24 @@
   --color-destructive-soft: #fee2e2;
   --color-destructive-foreground: #ffffff;
   --color-success: #10b981;
-  --color-warning: #f59e0b;
+  --color-success-strong: #047857;
+  --color-code: #0f1117;
+  --color-code-foreground: #e4e4e7;
+  --color-code-muted: #8b8b96;
+  --color-code-line: #1c1f2a;
+  --color-code-tag: #7dd3fc;
+  --color-code-attr: #fdba74;
+  --color-code-string: #86efac;
+  --color-code-comment: #8b8b96;
+  --color-warning: #b45309;
   --color-warning-foreground: #ffffff;
   --color-border: #e4e4e7;
   --color-border-strong: #d4d4d8;
   --color-input: #e4e4e7;
-  --color-ring: #a1a1aa;
+  --color-ring: #71717a;
   --color-inverse: #18181b;
   --color-inverse-foreground: #ffffff;
-  --color-brand: #f25a1d;
+  --color-brand: #c2410c;
 
   --radius-panel: 18px;
   --shadow-panel: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -86,8 +95,9 @@
     --color-card-foreground: #e4e4e7;
     --color-popover: #18181b;
     --color-popover-foreground: #e4e4e7;
-    --color-primary: #f97342;
-    --color-primary-hover: #f25a1d;
+    --color-primary: #fb8a5c;
+    --color-primary-hover: #fdba9b;
+    --color-primary-foreground: #18181b;
     --color-primary-soft: #2a1710;
     --color-primary-muted: #7c2d12;
     --color-secondary: #27272a;
@@ -95,7 +105,10 @@
     --color-muted: #27272a;
     --color-muted-foreground: #a1a1aa;
     --color-subtle: #1f1f23;
-    --color-subtle-foreground: #71717a;
+    --color-subtle-foreground: #9a9aa5;
+    --color-success-strong: #6ee7b7;
+    --color-warning: #fbbf24;
+    --color-warning-foreground: #18181b;
     --color-accent: #27272a;
     --color-accent-foreground: #e4e4e7;
     --color-info: #3b82f6;
@@ -104,9 +117,10 @@
     --color-border: #27272a;
     --color-border-strong: #3f3f46;
     --color-input: #3f3f46;
-    --color-ring: #71717a;
+    --color-ring: #a1a1aa;
     --color-inverse: #e4e4e7;
     --color-inverse-foreground: #18181b;
+    --color-brand: #fb8a5c;
   }
 }
 
@@ -163,29 +177,32 @@
     background: var(--color-border-strong);
     border-radius: 4px;
   }
-  .eb-root [data-tooltip] {
-    position: relative;
+  .eb-root :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
-  .eb-root [data-tooltip]:hover::after {
-    content: attr(data-tooltip);
+  .eb-root [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+  .eb-root .eb-sr-only {
     position: absolute;
-    top: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--color-inverse);
-    color: var(--color-inverse-foreground);
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 400;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
-    z-index: 1000;
-    pointer-events: none;
   }
-  .eb-root [data-tooltip-side='right']:hover::after {
-    top: 50%;
-    left: calc(100% + 10px);
-    transform: translateY(-50%);
+  @media (prefers-reduced-motion: reduce) {
+    .eb-root *,
+    .eb-root *::before,
+    .eb-root *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   .eb-root .eb-select {
     appearance: none;
