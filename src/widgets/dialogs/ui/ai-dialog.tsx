@@ -148,7 +148,7 @@ export function AiDialog({ onClose, initialTab }: AiDialogProps) {
   );
 
   return (
-    <Modal open onClose={onClose} title={t('title')} footer={footer}>
+    <Modal open onClose={busy ? () => {} : onClose} title={t('title')} footer={footer}>
       {!provider && (
         <p role="alert" className="mb-3 text-xs text-warning">
           {t('notConfigured')}
