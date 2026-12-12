@@ -208,6 +208,23 @@ describe('EmailBuilder onChange', () => {
   });
 });
 
+describe('EmailBuilder settings button', () => {
+  it('toggles the settings panel and brings it back from block properties', async () => {
+    const user = userEvent.setup();
+    setup();
+    const toggle = screen.getByRole('button', { name: 'Brand & email settings' });
+    const heading = () => screen.queryByRole('heading', { name: 'Email Settings' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await user.click(toggle);
+    expect(heading()).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByRole('button', { name: 'Heading' }));
+    expect(heading()).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(heading()).toBeInTheDocument();
+  });
+});
+
 describe('EmailBuilder persistence', () => {
   afterEach(() => window.localStorage.clear());
 

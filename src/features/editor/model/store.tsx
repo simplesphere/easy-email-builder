@@ -24,6 +24,7 @@ const initialUi: UiState = {
   propsTab: 'style',
   settingsTab: 'brand',
   sidebarExpanded: false,
+  settingsOpen: true,
   dialog: null,
   saveStatus: 'saved',
 };

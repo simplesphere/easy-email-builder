@@ -112,6 +112,7 @@ export function EditorShell({
   };
 
   const hasSelection = !!ui.selectedId && !!findBlock(state.document.blocks, ui.selectedId);
+  const panelVisible = hasSelection || ui.settingsOpen;
 
   return (
     <DndProvider onDrop={handleDrop}>
@@ -141,8 +142,9 @@ export function EditorShell({
             ref={scrollRef}
             aria-label={tc('regionLabel')}
             className={cn(
-              'flex min-w-0 flex-1 flex-col items-center overflow-y-auto pr-[360px] transition-[padding] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
+              'flex min-w-0 flex-1 flex-col items-center overflow-y-auto transition-[padding] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]',
               ui.sidebarExpanded ? 'pl-[312px]' : 'pl-[96px]',
+              panelVisible ? 'pr-[360px]' : 'pr-[96px]',
               ui.view === 'code' ? 'py-4' : 'pt-8 pb-16',
             )}
             style={{ background: state.document.settings.pageBg }}
@@ -155,12 +157,14 @@ export function EditorShell({
             onInsertLink={() => openDialog({ name: 'link' })}
             onAi={() => openDialog({ name: 'ai' })}
           />
-          <aside
-            aria-label={hasSelection ? tp('title') : ts('title')}
-            className="absolute top-4 right-4 bottom-4 z-[15] w-80 overflow-y-auto rounded-panel border border-border bg-card text-card-foreground shadow-panel [scrollbar-width:thin]"
-          >
-            {hasSelection ? <PropsPanel /> : <SettingsPanel />}
-          </aside>
+          {panelVisible && (
+            <aside
+              aria-label={hasSelection ? tp('title') : ts('title')}
+              className="absolute top-4 right-4 bottom-4 z-[15] w-80 overflow-y-auto rounded-panel border border-border bg-card text-card-foreground shadow-panel [scrollbar-width:thin]"
+            >
+              {hasSelection ? <PropsPanel /> : <SettingsPanel />}
+            </aside>
+          )}
         </div>
         <DialogHost onInsert={insertBlock} onApplyTemplate={applyTemplate} />
         <TooltipLayer rootRef={rootRef} />

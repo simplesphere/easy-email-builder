@@ -201,8 +201,15 @@ export function Topbar(props: TopbarProps) {
         </IconButton>
         <IconButton
           label={t('settings')}
-          active={!ui.selectedId}
-          onClick={() => actions.select(null)}
+          active={!ui.selectedId && ui.settingsOpen}
+          aria-pressed={!ui.selectedId && ui.settingsOpen}
+          onClick={() =>
+            setUi((prev) =>
+              prev.selectedId
+                ? { ...prev, selectedId: null, settingsOpen: true }
+                : { ...prev, settingsOpen: !prev.settingsOpen },
+            )
+          }
         >
           <Settings2 size={18} />
         </IconButton>

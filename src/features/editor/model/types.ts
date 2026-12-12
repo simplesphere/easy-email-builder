@@ -315,6 +315,7 @@ export interface UiState {
   propsTab: PropsTab;
   settingsTab: SettingsTab;
   sidebarExpanded: boolean;
+  settingsOpen: boolean;
   dialog: ActiveDialog | null;
   saveStatus: 'saved' | 'saving';
 }
