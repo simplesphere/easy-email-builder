@@ -129,6 +129,7 @@ export function moveBlock(blocks: Block[], id: string, target: DropTarget): Bloc
   let index = target.index;
   const sameList = sameParent(location.parent, target.parent);
   if (sameList && location.index < index) index -= 1;
+  if (sameList && index === location.index) return blocks;
   const without = removeBlock(blocks, id);
   if (!getList(without, target.parent)) return blocks;
   return insertBlock(without, block, { parent: target.parent, index });

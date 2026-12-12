@@ -117,6 +117,19 @@ describe('editorReducer', () => {
     expect(out.document.blocks[0]!.id).toBe(text.id);
   });
 
+  it('records no undo step when a block is dropped where it already is', () => {
+    const state = seed();
+    const id = state.document.blocks[0]!.id;
+    for (const index of [0, 1]) {
+      const next = editorReducer(state, {
+        type: 'blocks/move',
+        id,
+        target: { parent: { kind: 'root' }, index },
+      });
+      expect(next).toBe(state);
+    }
+  });
+
   it('refuses to move a container into its own column', () => {
     const container = createContainer([100]);
     const state = createInitialState(createEmptyDocument({ blocks: [container] }));
