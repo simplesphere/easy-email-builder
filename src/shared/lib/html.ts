@@ -229,12 +229,8 @@ function cleanTree(parent: Node, policy: SanitizePolicy): void {
 }
 
 function sanitizeWith(html: string, policy: SanitizePolicy): string {
-  if (typeof DOMParser === 'undefined') {
-    return html
-      .replace(/<(script|style|iframe|object|embed|svg)[\s\S]*?<\/\1\s*>/gi, '')
-      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-      .replace(/javascript:/gi, '');
-  }
+  // shortcut: without a DOM, markup is escaped (formatting lost), provide a DOM (jsdom) to keep it.
+  if (typeof DOMParser === 'undefined') return escapeHtml(html);
   const body = new DOMParser().parseFromString(html, 'text/html').body;
   cleanTree(body, policy);
   return body.innerHTML;
@@ -244,7 +240,7 @@ function sanitizeWith(html: string, policy: SanitizePolicy): string {
  * Restricts rich-text HTML to the inline formatting the editor produces.
  * Parsing happens in an inert document, so event handlers never fire, and
  * anything outside the allowlist is unwrapped or dropped. Without a DOM (SSR)
- * a conservative regex pass strips scripts, handlers and unsafe URLs.
+ * the markup is escaped, since a regex pass cannot sanitize HTML safely.
  */
 export function sanitizeRichHtml(html: string): string {
   return sanitizeWith(html, richPolicy);

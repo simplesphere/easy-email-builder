@@ -112,3 +112,24 @@ describe('chipMergeTags', () => {
     expect(chipMergeTags(out)).toBe(out);
   });
 });
+
+describe('sanitizer without a DOM', () => {
+  const original = globalThis.DOMParser;
+  beforeEach(() => {
+    // @ts-expect-error simulate a server runtime
+    delete globalThis.DOMParser;
+  });
+  afterEach(() => {
+    globalThis.DOMParser = original;
+  });
+
+  it.each([
+    '<iframe src=https://evil.example>',
+    '<a href="&#106;avascript:alert(1)">x</a>',
+    '<img src=x/onerror=alert(1)>',
+    '<a href="javajavascript:script:alert(1)">x</a>',
+  ])('leaves no live markup for %s', (html) => {
+    expect(sanitizeEmailHtml(html)).not.toMatch(/</);
+    expect(sanitizeRichHtml(html)).not.toMatch(/</);
+  });
+});
