@@ -1,6 +1,6 @@
 # Email Builder
 
-[![CI](https://github.com/OWNER/email-builder/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/email-builder/actions/workflows/ci.yml)
+[![CI](https://github.com/simplesphere/easy-email-builder/actions/workflows/ci.yml/badge.svg)](https://github.com/simplesphere/easy-email-builder/actions/workflows/ci.yml)
 ![React 19](https://img.shields.io/badge/React-19-149eca)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-38bdf8)
