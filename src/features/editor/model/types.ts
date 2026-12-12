@@ -195,8 +195,6 @@ export type Block =
   | FooterBlock
   | ContainerBlock;
 
-export type BlockOfType<T extends BlockType> = Extract<Block, { type: T }>;
-
 export interface CustomField {
   key: string;
   label: string;

@@ -1,6 +1,5 @@
 export { EditorProvider, useEditor } from './model/store';
 export { useEditorActions } from './model/use-editor-actions';
-export { editorReducer, createInitialState } from './model/reducer';
 export {
   createEmptyDocument,
   DEFAULT_BRAND_KIT,

@@ -7,22 +7,6 @@ export interface AiContext {
   customFields: string[];
 }
 
-export interface AiGenerateRequest {
-  kind: 'generate';
-  prompt: string;
-  context: AiContext;
-}
-
-export interface AiRewriteRequest {
-  kind: 'rewrite';
-  instruction: string;
-  text: string;
-  blockType: 'heading' | 'text';
-  context: AiContext;
-}
-
-export type AiRequest = AiGenerateRequest | AiRewriteRequest;
-
 /**
  * Host-supplied bridge to a language model. `complete` receives a system
  * prompt and a user prompt and returns the raw assistant text.
