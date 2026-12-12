@@ -39,9 +39,23 @@ email service provider.
 
 ## Install
 
+Not on npm yet. Build a package file from this repo and install it locally:
+
 ```bash
-yarn add @simplesphere/email-builder
+git clone https://github.com/simplesphere/easy-email-builder.git
+cd easy-email-builder
+yarn install
+yarn build
+yarn pack --filename email-builder.tgz
 ```
+
+Then, in your app:
+
+```bash
+yarn add /path/to/easy-email-builder/email-builder.tgz
+```
+
+Imports use the package name `@simplesphere/email-builder`, as shown below.
 
 ## Usage
 
