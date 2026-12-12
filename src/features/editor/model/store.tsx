@@ -35,7 +35,7 @@ function loadInitialDocument(
   const persisted = storageKey ? jsonStorage.read<PersistedState>(storageKey) : null;
   if (persisted?.document && typeof persisted.document === 'object') {
     return {
-      document: createEmptyDocument({ ...persisted.document, ...initialDocument }),
+      document: createEmptyDocument({ ...initialDocument, ...persisted.document }),
       savedBlocks: Array.isArray(persisted.savedBlocks) ? persisted.savedBlocks : [],
     };
   }
@@ -61,6 +61,7 @@ export function EditorProvider({
   const editableRef = useRef<HTMLElement | null>(null);
   const isFirstRender = useRef(true);
   const onChangeRef = useRef(onChange);
+  const pendingSave = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -72,7 +73,7 @@ export function EditorProvider({
       return;
     }
     setUi((prev) => (prev.saveStatus === 'saving' ? prev : { ...prev, saveStatus: 'saving' }));
-    const timer = setTimeout(() => {
+    const persist = () => {
       if (storageKey) {
         jsonStorage.write(storageKey, {
           document: state.document,
@@ -81,10 +82,28 @@ export function EditorProvider({
       }
       onChangeRef.current?.(state.document);
       logger.debug('document persisted');
+    };
+    pendingSave.current = persist;
+    const timer = setTimeout(() => {
+      pendingSave.current = null;
+      persist();
       setUi((prev) => ({ ...prev, saveStatus: 'saved' }));
     }, SAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [state.document, savedBlocks, storageKey]);
+
+  // Flush a debounced save when the tab closes or the editor unmounts.
+  useEffect(() => {
+    const flush = () => {
+      pendingSave.current?.();
+      pendingSave.current = null;
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []);
 
   const value = useMemo<EditorContextValue>(
     () => ({

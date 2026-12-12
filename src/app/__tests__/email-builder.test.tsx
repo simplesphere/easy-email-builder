@@ -208,6 +208,24 @@ describe('EmailBuilder onChange', () => {
   });
 });
 
+describe('EmailBuilder persistence', () => {
+  afterEach(() => window.localStorage.clear());
+
+  it('saves an edit made right before unmount and restores it over the seed', () => {
+    const { unmount } = render(<EmailBuilder storageKey="test:doc" defaultTemplateId={null} />);
+    fireEvent.change(screen.getByLabelText('Email title'), { target: { value: 'Launch' } });
+    unmount();
+    render(
+      <EmailBuilder
+        storageKey="test:doc"
+        defaultTemplateId={null}
+        initialDocument={{ title: 'Seed' }}
+      />,
+    );
+    expect(screen.getByLabelText('Email title')).toHaveValue('Launch');
+  });
+});
+
 describe('EmailBuilder code view', () => {
   it('applies edited html back to the canvas and strips scripts', async () => {
     const user = userEvent.setup();
