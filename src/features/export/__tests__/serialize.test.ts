@@ -156,7 +156,7 @@ describe('email client compatibility', () => {
     expect(html).not.toContain('<svg');
     expect(html).not.toMatch(/<div style="padding/);
     expect(html).toContain('role="presentation"');
-    expect(html).toContain('bgcolor="#4f46e5"');
+    expect(html).toContain('bgcolor="#1f3a5f"');
     expect(html).toContain('mso-padding-alt');
   });
 
