@@ -60,7 +60,9 @@ export function safeUrl(url: string): string {
     .filter((char) => char.charCodeAt(0) > 32)
     .join('');
   if (!compact) return '';
-  if (SAFE_URL.test(compact) || !HAS_SCHEME.test(compact)) return url.trim();
+  // An empty merge tag must not leave a script scheme behind it.
+  const rest = compact.replace(/^(\{\{\w+\}\})+/, '');
+  if (!rest || SAFE_URL.test(rest) || !HAS_SCHEME.test(rest)) return url.trim();
   return '#';
 }
 

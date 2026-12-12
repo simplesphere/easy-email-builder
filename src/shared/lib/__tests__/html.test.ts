@@ -57,6 +57,11 @@ describe('safeUrl', () => {
     expect(safeUrl(url)).toBe('#');
   });
 
+  it('neutralises a script scheme hidden behind a merge tag', () => {
+    expect(safeUrl('{{promo}}javascript:alert(1)')).toBe('#');
+    expect(safeUrl('{{base}}/path')).toBe('{{base}}/path');
+  });
+
   it('adds https to bare domains', () => {
     expect(normalizeLinkUrl('example.com')).toBe('https://example.com');
     expect(normalizeLinkUrl('javascript:alert(1)')).toBe('#');
