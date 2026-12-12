@@ -40,14 +40,14 @@ email service provider.
 ## Install
 
 ```bash
-yarn add @anoop/email-builder
+yarn add @simplesphere/email-builder
 ```
 
 ## Usage
 
 ```tsx
-import { EmailBuilder } from '@anoop/email-builder';
-import '@anoop/email-builder/style.css';
+import { EmailBuilder } from '@simplesphere/email-builder';
+import '@simplesphere/email-builder/style.css';
 
 export function Page() {
   return (
@@ -103,7 +103,7 @@ const ai: AiProvider = {
 A ready-made Anthropic adapter ships as a separate entry (requires `@anthropic-ai/sdk`):
 
 ```tsx
-import { createAnthropicProvider } from '@anoop/email-builder/anthropic';
+import { createAnthropicProvider } from '@simplesphere/email-builder/anthropic';
 
 const ai = createAnthropicProvider({
   baseURL: 'https://your-proxy.example.com',

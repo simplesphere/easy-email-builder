@@ -1,5 +1,5 @@
 {
-  "name": "@anoop/email-builder",
+  "name": "@simplesphere/email-builder",
   "version": "0.1.0",
   "description": "Drag and drop email builder component for React",
   "license": "MIT",
